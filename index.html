@@ -1069,7 +1069,34 @@
   .pomo .pr .fg { stroke:var(--acc); stroke-dasharray:97.4; stroke-linecap:round; transition:stroke-dashoffset 1s linear; }
   .pomo.break .pr .fg { stroke:var(--good); }
   .pomo.ready .pr .fg { stroke:#55565c; }
-  .pomo .pt { display:grid; min-width:0; margin-right:4px; }
+  .pomo .pt { display:grid; min-width:0; margin-right:4px; text-align:left; background:none; border:0; padding:4px 6px; border-radius:12px; color:inherit; cursor:pointer; }
+  .pomo .pt:hover { background:#232428; }
+  .pomo .pr { cursor:pointer; }
+  /* Pomodoro en grande: botones de 64 px, fáciles de acertar con el dedo */
+  .pbig { position:fixed; inset:0; z-index:55; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(14px,3vh,26px); padding:calc(24px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px)); background:#141414; color:#f0efec; text-align:center; animation:pvIn .22s var(--ease, ease) both; }
+  .pbig[hidden] { display:none; }
+  .pb-x { position:absolute; top:calc(14px + env(safe-area-inset-top,0px)); right:14px; width:52px; height:52px; border-radius:50%; background:#232428; border:1px solid #34353a; color:#f0efec; font-size:18px; display:grid; place-items:center; }
+  .pb-lbl { margin:0; font:600 20px var(--f-body); color:#c3c2bd; }
+  .pb-ring { position:relative; width:min(78vw, 46vh, 380px); aspect-ratio:1; }
+  .pb-ring svg { position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); }
+  .pb-ring circle { fill:none; stroke-width:6; }
+  .pb-ring .bg { stroke:#2c2d31; }
+  .pb-ring .fg { stroke:var(--acc); stroke-linecap:round; stroke-dasharray:282.7; transition:stroke-dashoffset 1s linear; }
+  .pbig.break .pb-ring .fg { stroke:#f39a32; }
+  .pbig.ready .pb-ring .fg { stroke:#55565c; }
+  .pb-c { position:absolute; inset:0; display:grid; place-content:center; gap:6px; }
+  .pb-c b { font:600 clamp(52px, 15vw, 92px)/1 var(--f-mono); letter-spacing:-.04em; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .pbig.paused .pb-c b { opacity:.5; }
+  .pb-c span { font-size:15px; color:#9a9ca1; }
+  .pb-task { margin:0; font-size:18px; font-weight:600; max-width:min(560px, 100%); overflow-wrap:anywhere; min-height:1.4em; }
+  .pb-btns { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; width:min(560px, 100%); }
+  .pb-btns button { flex:1 1 150px; min-height:64px; border-radius:20px; font:600 19px var(--f-body); background:#232428; border:1px solid #3a3c41; color:#f0efec; }
+  .pb-btns button[hidden] { display:none; }
+  .pb-btns .pb-main { background:var(--acc); border-color:var(--acc); color:#141414; }
+  .pbig.break .pb-btns .pb-skip { background:#f39a32; border-color:#f39a32; color:#141414; }
+  .pb-btns .pb-stop { flex:0 1 130px; color:#ff9a8a; }
+  .pb-btns button:hover { filter:brightness(1.08); }
+  .pb-today { margin:0; font-size:15px; color:#9a9ca1; }
   .pomo .pt b { font:600 16px var(--f-mono); letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
   .pomo .pt small { font-size:11.5px; color:#9a9ca1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:220px; }
   .pomo button { width:34px; height:34px; flex:none; display:grid; place-items:center; padding:0; border-radius:50%; background:#232428; border-color:#34353a; color:#f0efec; font-size:12px; }
@@ -1401,9 +1428,25 @@
 </div>
 
 <div class="pomo" id="pomo" hidden>
-  <svg class="pr" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5" class="bg"/><circle cx="18" cy="18" r="15.5" class="fg" id="pomoArc"/></svg>
-  <span class="pt"><b id="pomoTime">60:00</b><small id="pomoLbl">Foco</small></span>
+  <svg class="pr" id="pomoRing" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5" class="bg"/><circle cx="18" cy="18" r="15.5" class="fg" id="pomoArc"/></svg>
+  <button type="button" class="pt" id="pomoOpen" aria-label="Abrir el pomodoro en grande"><b id="pomoTime">60:00</b><small id="pomoLbl">Foco</small></button>
   <button type="button" id="pomoSkip" class="skip" title="Saltar el descanso y empezar otra hora de foco" hidden>Saltar</button><button type="button" id="pomoPause" aria-label="Pausar">❚❚</button><button type="button" id="pomoStop" aria-label="Parar">✕</button>
+</div>
+
+<div class="pbig" id="pomoBig" role="dialog" aria-modal="true" aria-labelledby="pbLbl" hidden>
+  <button type="button" class="pb-x" id="pbClose" aria-label="Cerrar">✕</button>
+  <p class="pb-lbl" id="pbLbl">Foco</p>
+  <div class="pb-ring">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" class="bg"/><circle cx="50" cy="50" r="45" class="fg" id="pbArc"/></svg>
+    <div class="pb-c"><b id="pbTime">60:00</b><span id="pbEnd"></span></div>
+  </div>
+  <p class="pb-task" id="pbTask"></p>
+  <div class="pb-btns">
+    <button type="button" class="pb-main" id="pbPause">Pausar</button>
+    <button type="button" class="pb-skip" id="pbSkip" hidden>Saltar descanso</button>
+    <button type="button" class="pb-stop" id="pbStop">Parar</button>
+  </div>
+  <p class="pb-today" id="pbToday"></p>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
@@ -2362,7 +2405,7 @@ document.addEventListener('click', async e => {
     case 'gpv': { const L = filesPv(); openPreview(L, L.findIndex(x => x.key === 'g' + id)); break; }
     case 'achpv': { const a = achs.find(x => x.id === id); if (a) openPreview(a.files.map(f => ({ f, bucket:'logros', where:a.title })), +el.dataset.i); break; }
     case 'subx': if (subOpen.has(id)) subOpen.delete(id); else subOpen.add(id); render(); break;
-    case 'pomo': if (pomo && pomo.phase !== 'ready') { toast('Ya tienes un pomodoro en marcha.'); break; } pomoStart(t?.id || null); if (view === 'estadisticas') render(); break;
+    case 'pomo': if (pomo && pomo.phase !== 'ready') { if (t) toast('Ya tienes un pomodoro en marcha.'); else pbOpen(); break; } pomoStart(t?.id || null); if (view === 'estadisticas') render(); break;
     case 'notifs': enableNotifs(); break;
     case 'cmdk': openCmdk(); break;
     case 'gdl': { const f = general.find(x => x.id === id); if (f) downloadRef(f); break; }
@@ -3434,7 +3477,13 @@ setInterval(() => { if (user && !document.hidden) pullPomo(); }, 20000);
 addEventListener('storage', e => { if (e.key === 'pomoTs') adoptPomo(lsGet('pomo', null), +lsGet('pomoTs', 0)); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && user) pullPomo(); });
 
-function pomoStart(taskId) {
+// Empezar uno nuevo con otro en marcha lo reinicia: siempre se pregunta antes
+async function pomoStart(taskId, sure) {
+  if (!sure && pomo && pomo.phase !== 'ready') {
+    const mins = pomo.phase === 'focus' ? Math.floor((POMO_FOCUS * 6e4 - Math.max(0, pomo.left ?? pomo.end - Date.now())) / 6e4) : 0;
+    if (!(await window.ask('¿Reiniciar el pomodoro?', pomo.phase === 'focus' ? `Llevas ${mins} min de foco. Se empezará otra hora desde cero${mins >= 5 ? ' (los minutos que llevas se guardan)' : ''}.` : 'Se cortará el descanso y empezará otra hora de foco.', 'Reiniciar'))) return;
+    if (pomo?.phase === 'focus' && mins >= 5) savePomo({ id:pomo.sid || newId(), started_at:new Date(pomo.start).toISOString(), minutes:Math.min(mins, POMO_FOCUS - 1), kind:'focus', task_id:pomo.task });
+  }
   const t = tasks.find(x => x.id === taskId);
   try { actx ||= new (window.AudioContext || window.webkitAudioContext)(); actx.resume?.(); } catch {}
   pomoSet({ sid:newId(), phase:'focus', start:Date.now(), end:Date.now() + POMO_FOCUS * 6e4, task:t?.id || null, title:t?.title || '' });
@@ -3443,9 +3492,10 @@ function pomoStart(taskId) {
 }
 async function pomoStop(ask) {
   if (!pomo) return;
+  if (pomo.phase === 'break' && ask && !(await window.ask('¿Parar el pomodoro?', 'Se acaba el descanso y el pomodoro se cierra.', 'Parar'))) return;
   if (pomo.phase === 'focus') {
     const mins = Math.floor((POMO_FOCUS * 6e4 - Math.max(0, pomo.left ?? pomo.end - Date.now())) / 6e4);
-    if (ask && mins >= 1 && !(await window.ask('¿Parar el pomodoro?', mins >= 5 ? `Llevas ${mins} minutos de foco. Se guardan como horas de foco, pero no cuenta como pomodoro completo.` : 'Aún no llevas 5 minutos, así que no se guardará.', 'Parar'))) return;
+    if (ask && !(await window.ask('¿Parar el pomodoro?', mins >= 5 ? `Llevas ${mins} minutos de foco. Se guardan como horas de foco, pero no cuenta como pomodoro completo.` : 'Aún no llevas 5 minutos, así que no se guardará.', 'Parar'))) return;
     if (!pomo) return;
     if (mins >= 5) savePomo({ id:pomo.sid || newId(), started_at:new Date(pomo.start).toISOString(), minutes:Math.min(mins, POMO_FOCUS - 1), kind:'focus', task_id:pomo.task });
   }
@@ -3478,9 +3528,25 @@ function pomoCheck() {
 const dayKey = iso => ymd(new Date(iso));
 const pomoToday = () => { const k = today(); return pomos.filter(p => p.kind === 'focus' && p.minutes >= POMO_FOCUS && dayKey(p.started_at) === k).length; };
 function pomoRun() { clearInterval(pomoTimer); if (pomo && pomo.phase !== 'ready') pomoTimer = setInterval(() => { pomoCheck(); pomoDraw(); }, 1000); pomoCheck(); pomoDraw(); }
+function pbDraw() {
+  const b = $('pomoBig'); if (b.hidden) return;
+  b.className = 'pbig ' + pomo.phase + (pomo.left ? ' paused' : '');
+  const ready = pomo.phase === 'ready', total = (pomo.phase === 'focus' ? POMO_FOCUS : POMO_BREAK) * 6e4;
+  const left = ready ? 0 : Math.max(0, pomo.left ?? pomo.end - Date.now()), s = Math.ceil(left / 1000);
+  $('pbTime').textContent = ready ? `${pomoToday()} hoy` : `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  $('pbLbl').textContent = ready ? 'Descanso terminado' : (pomo.phase === 'focus' ? 'Foco' : 'Descanso') + (pomo.left ? ' · en pausa' : '');
+  $('pbEnd').textContent = ready || pomo.left ? '' : 'hasta las ' + new Date(pomo.end).toLocaleTimeString('es-ES', { hour:'2-digit', minute:'2-digit' });
+  $('pbArc').style.strokeDashoffset = ready ? 0 : (282.7 * (1 - left / total)).toFixed(1);
+  $('pbTask').textContent = pomo.title || '';
+  $('pbPause').textContent = ready ? '▶ Otro pomodoro' : pomo.left ? '▶ Seguir' : '❚❚ Pausar';
+  $('pbSkip').hidden = pomo.phase !== 'break';
+  $('pbStop').textContent = ready ? 'Cerrar' : 'Parar';
+  const n = pomoToday(); $('pbToday').textContent = ready ? '' : `${n} ${n === 1 ? 'pomodoro' : 'pomodoros'} hoy`;
+}
 function pomoDraw() {
   const w = $('pomo');
-  if (!pomo) { w.hidden = true; document.title = BASE_TITLE; document.body.classList.remove('pomo-on'); return; }
+  if (!pomo) { w.hidden = true; $('pomoBig').hidden = true; document.title = BASE_TITLE; document.body.classList.remove('pomo-on'); return; }
+  pbDraw();
   w.hidden = false; document.body.classList.add('pomo-on');
   w.className = 'pomo ' + pomo.phase + (pomo.left ? ' paused' : '');
   $('pomoSkip').hidden = pomo.phase !== 'break';
@@ -3499,8 +3565,16 @@ function pomoDraw() {
   document.title = `${mm}:${ss} · ${pomo.phase === 'focus' ? 'Foco' : 'Descanso'}`;
 }
 $('pomoPause').onclick = () => { if (pomo?.phase === 'ready') pomoStart(pomo.task); else pomoPause(); };
+// ---- Vista grande
+const pbOpen = () => { if (!pomo) return; $('pomoBig').hidden = false; pomoDraw(); $('pbPause').focus(); };
+const pbClose = () => { $('pomoBig').hidden = true; };
+$('pomoOpen').onclick = pbOpen; $('pomoRing').onclick = pbOpen; $('pbClose').onclick = pbClose;
+$('pbPause').onclick = () => { if (pomo?.phase === 'ready') pomoStart(pomo.task); else pomoPause(); };
+$('pbSkip').onclick = () => pomoSkip();
+$('pbStop').onclick = () => pomoStop(true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('pomoBig').hidden && !document.querySelector('dialog[open]')) { e.preventDefault(); pbClose(); } });
 $('pomoStop').onclick = () => pomoStop(true);
-const pomoSkip = () => { if (pomo?.phase === 'break') pomoStart(pomo.task); };
+const pomoSkip = () => { if (pomo?.phase === 'break') pomoStart(pomo.task, true); };
 $('pomoSkip').onclick = pomoSkip;
 document.addEventListener('visibilitychange', () => { if (!document.hidden) pomoCheck(); });
 // ¿A qué horas estudias? Reparte cada bloque de foco minuto a minuto entre las horas del día
