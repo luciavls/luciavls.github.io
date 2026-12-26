@@ -1070,6 +1070,9 @@
   .pomo.break .pr .fg { stroke:var(--good); }
   .pomo.ready .pr .fg { stroke:#55565c; }
   .pomo .pt { display:grid; min-width:0; margin-right:4px; text-align:left; background:none; border:0; padding:4px 6px; border-radius:12px; color:inherit; cursor:pointer; }
+  .pomo .pt, .pomo .pt:hover { width:auto; height:auto; place-items:start; white-space:nowrap; color:inherit; border:0; flex:0 1 auto; min-width:0; overflow:hidden; }
+  .pomo .pt { grid-template-columns:minmax(0,1fr); }
+  #pomo .pt small { max-width:100%; min-width:0; }
   .pomo .pt:hover { background:#232428; }
   .pomo .pr { cursor:pointer; }
   /* Pomodoro en grande: botones de 64 px, fáciles de acertar con el dedo */
