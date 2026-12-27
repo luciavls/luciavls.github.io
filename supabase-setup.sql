@@ -222,3 +222,6 @@ end $$;
 
 -- Asignatura de cada pomodoro (proyecto de la web)
 alter table public.pomodoros add column if not exists proj text;
+
+-- Reparto por asignatura cuando cambias a mitad de un pomodoro: [{"proj":"SIF","minutes":20}, ...]
+alter table public.pomodoros add column if not exists parts jsonb;

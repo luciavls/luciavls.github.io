@@ -3436,7 +3436,8 @@ function chime(kind) {
 }
 async function loadPomos() {
   const since = new Date(Date.now() - 400 * 864e5).toISOString();
-  let { data, error } = await sb.from('pomodoros').select('id,started_at,minutes,kind,task_id,proj').gte('started_at', since).order('started_at');
+  let { data, error } = await sb.from('pomodoros').select('id,started_at,minutes,kind,task_id,proj,parts').gte('started_at', since).order('started_at');
+  if (error && /parts/.test(error.message)) ({ data, error } = await sb.from('pomodoros').select('id,started_at,minutes,kind,task_id,proj').gte('started_at', since).order('started_at'));
   if (error && /proj/.test(error.message)) ({ data, error } = await sb.from('pomodoros').select('id,started_at,minutes,kind,task_id').gte('started_at', since).order('started_at'));
   if (error) { pomoTable = false; pomos = lsGet('pomoLog', []); }
   else { pomoTable = true; pomos = data; }
@@ -3449,7 +3450,8 @@ async function savePomo(rec) {
   if (pomoTable) {
     // el id es el de la sesión: aunque el pomodoro esté abierto en varios dispositivos, se guarda una sola vez
     let { error } = await sb.from('pomodoros').upsert(rec, { onConflict:'id', ignoreDuplicates:true });
-    if (error && /proj/.test(error.message)) { const { proj, ...r } = rec; ({ error } = await sb.from('pomodoros').upsert(r, { onConflict:'id', ignoreDuplicates:true })); }
+    if (error && /parts/.test(error.message)) { const { parts, ...r } = rec; ({ error } = await sb.from('pomodoros').upsert(r, { onConflict:'id', ignoreDuplicates:true })); }
+    if (error && /proj/.test(error.message)) { const { proj, parts, ...r } = rec; ({ error } = await sb.from('pomodoros').upsert(r, { onConflict:'id', ignoreDuplicates:true })); }
     if (!error) return;
     pomoTable = false; toast('Para guardar tus pomodoros en la nube falta ejecutar el script SQL nuevo en Supabase. De momento se guardan en este dispositivo.', 8000);
   }
@@ -3505,7 +3507,7 @@ async function pomoStart(taskId, sure) {
   if (!sure && pomo && pomo.phase !== 'ready') {
     const mins = pomo.phase === 'focus' ? Math.floor((POMO_FOCUS * 6e4 - Math.max(0, pomo.left ?? pomo.end - Date.now())) / 6e4) : 0;
     if (!(await window.ask('¿Reiniciar el pomodoro?', pomo.phase === 'focus' ? `Llevas ${mins} min de foco. Se empezará otra hora desde cero${mins >= 5 ? ' (los minutos que llevas se guardan)' : ''}.` : 'Se cortará el descanso y empezará otra hora de foco.', 'Reiniciar'))) return;
-    if (pomo?.phase === 'focus' && mins >= 5) savePomo({ id:pomo.sid || newId(), started_at:new Date(pomo.start).toISOString(), minutes:Math.min(mins, POMO_FOCUS - 1), kind:'focus', task_id:pomo.task, proj:pomo.proj || null });
+    if (pomo?.phase === 'focus' && mins >= 5) savePomo({ id:pomo.sid || newId(), started_at:new Date(pomo.start).toISOString(), minutes:Math.min(mins, POMO_FOCUS - 1), kind:'focus', task_id:pomo.task, ...pomoSubj(pomo, Math.min(mins, POMO_FOCUS - 1)) });
   }
   const t = tasks.find(x => x.id === taskId);
   try { actx ||= new (window.AudioContext || window.webkitAudioContext)(); actx.resume?.(); } catch {}
@@ -3521,7 +3523,7 @@ async function pomoStop(ask) {
     const mins = Math.floor((POMO_FOCUS * 6e4 - Math.max(0, pomo.left ?? pomo.end - Date.now())) / 6e4);
     if (ask && !(await window.ask('¿Parar el pomodoro?', mins >= 5 ? `Llevas ${mins} minutos de foco. Se guardan como horas de foco, pero no cuenta como pomodoro completo.` : 'Aún no llevas 5 minutos, así que no se guardará.', 'Parar'))) return;
     if (!pomo) return;
-    if (mins >= 5) savePomo({ id:pomo.sid || newId(), started_at:new Date(pomo.start).toISOString(), minutes:Math.min(mins, POMO_FOCUS - 1), kind:'focus', task_id:pomo.task, proj:pomo.proj || null });
+    if (mins >= 5) savePomo({ id:pomo.sid || newId(), started_at:new Date(pomo.start).toISOString(), minutes:Math.min(mins, POMO_FOCUS - 1), kind:'focus', task_id:pomo.task, ...pomoSubj(pomo, Math.min(mins, POMO_FOCUS - 1)) });
   }
   pomoSet(null);
 }
@@ -3536,7 +3538,7 @@ function pomoCheck() {
   if (!pomo || pomo.left || pomo.phase === 'ready' || Date.now() < pomo.end) return;
   const fresh = !quietCheck && Date.now() - pomo.end < 2 * 6e4;   // solo suena si acaba de pasar, no al abrir la app horas después
   if (pomo.phase === 'focus') {
-    savePomo({ id:pomo.sid || newId(), started_at:new Date(pomo.end - POMO_FOCUS * 6e4).toISOString(), minutes:POMO_FOCUS, kind:'focus', task_id:pomo.task, proj:pomo.proj || null });
+    savePomo({ id:pomo.sid || newId(), started_at:new Date(pomo.end - POMO_FOCUS * 6e4).toISOString(), minutes:POMO_FOCUS, kind:'focus', task_id:pomo.task, ...pomoSubj(pomo, POMO_FOCUS) });
     if (fresh) { chime('break'); notify('¡Pomodoro completado! ☕', `Llevas ${pomoToday()} hoy. Ahora 10 minutos de descanso.`, 'pomo'); }
     const end0 = pomo.end;
     pomo = Date.now() - end0 < POMO_BREAK * 6e4 ? { ...pomo, phase:'break', start:end0, end:end0 + POMO_BREAK * 6e4, left:null } : { phase:'ready', task:pomo.task, title:pomo.title, proj:pomo.proj || '' };
@@ -3590,6 +3592,30 @@ function pomoDraw() {
   document.title = `${mm}:${ss} · ${pomo.phase === 'focus' ? 'Foco' : 'Descanso'}`;
 }
 $('pomoPause').onclick = () => { if (pomo?.phase === 'ready') pomoStart(pomo.task); else pomoPause(); };
+// Cambiar de asignatura a mitad del foco: lo estudiado hasta ahora queda apuntado a la anterior (sin contar pausas)
+const pomoElapsed = p => Math.max(0, Math.min(POMO_FOCUS * 6e4, POMO_FOCUS * 6e4 - (p.left ?? (p.end - Date.now()))));
+function pomoWithProj(p, proj) {
+  if (p.phase !== 'focus' || (p.proj || '') === proj) return { ...p, proj };
+  const segs = [...(p.segs || [])], done = segs.reduce((a, x) => a + x[1], 0), el = pomoElapsed(p);
+  if (el - done > 0) segs.push([p.proj || '', el - done]);
+  return { ...p, proj, segs };
+}
+// Para guardar: asignatura principal (la de más minutos) y, si hubo cambios, el reparto en orden
+function pomoSubj(p, minutes) {
+  const tot = minutes * 6e4, segs = [...(p.segs || [])], done = segs.reduce((a, x) => a + x[1], 0);
+  if (tot - done > 0) segs.push([p.proj || '', tot - done]);
+  const out = []; let acc = 0;
+  for (const [k, ms] of segs) {
+    const m = Math.round(Math.min(acc + ms, tot) / 6e4) - Math.round(Math.min(acc, tot) / 6e4); acc += ms;
+    if (m <= 0) continue;
+    if (out.length && out[out.length - 1].proj === (k || null)) out[out.length - 1].minutes += m; else out.push({ proj:k || null, minutes:m });
+  }
+  if (out.length < 2) return { proj:out[0]?.proj ?? (p.proj || null) };
+  const main = out.reduce((a, b) => b.minutes > a.minutes ? b : a);
+  return { proj:main.proj, parts:out };
+}
+// Para las estadísticas: [[asignatura, minutos], ...] en el orden en que se estudiaron
+const pomoSplit = p => Array.isArray(p.parts) && p.parts.length ? p.parts.map(x => [x.proj || '', +x.minutes || 0]) : [[p.proj || '', p.minutes]];
 // ---- Asignatura del pomodoro: se elige en la vista grande y se guarda con el pomodoro (sirve para las estadísticas)
 const subjList = () => { const names = projects.map(p => p.name); const m = projects.filter(p => p.group_name === 'Máster').map(p => p.name); return [...m, ...names.filter(n => !m.includes(n))]; };
 function pbSubjDraw() {
@@ -3601,7 +3627,7 @@ function pbSubjDraw() {
 $('pbSubj').onclick = e => {
   const b = e.target.closest('[data-subj]'); if (!b || !pomo) return;
   const proj = b.dataset.subj;
-  lsSet('pomoProj', proj); pomoSet({ ...pomo, proj });
+  lsSet('pomoProj', proj); pomoSet(pomoWithProj(pomo, proj));
 };
 // ---- Vista grande
 const pbOpen = () => { if (!pomo) return; $('pomoBig').hidden = false; pomoDraw(); $('pbPause').focus(); };
@@ -3628,8 +3654,7 @@ function hoursTile(start) {
   for (const p of pomos) {
     if (p.kind !== 'focus') continue;
     let t = Date.parse(p.started_at); if (t < start.getTime()) continue;
-    const k = p.proj || ''; seen.add(k);
-    for (let j = 0; j < p.minutes; j++, t += 6e4) { const hr = new Date(t).getHours(); mins[hr]++; by[hr][k] = (by[hr][k] || 0) + 1; }
+    for (const [k, mm] of pomoSplit(p)) { seen.add(k); for (let j = 0; j < mm; j++, t += 6e4) { const hr = new Date(t).getHours(); mins[hr]++; by[hr][k] = (by[hr][k] || 0) + 1; } }
   }
   const keys = subjOrder(seen);
   const total = mins.reduce((a, b) => a + b, 0);
@@ -3669,7 +3694,7 @@ function hoursTile(start) {
 // Horas de foco por asignatura en el periodo
 function subjTile(start) {
   const by = new Map(); let total = 0;
-  for (const p of pomos) { if (p.kind !== 'focus' || Date.parse(p.started_at) < start.getTime()) continue; const k = p.proj || ''; by.set(k, (by.get(k) || 0) + p.minutes); total += p.minutes; }
+  for (const p of pomos) { if (p.kind !== 'focus' || Date.parse(p.started_at) < start.getTime()) continue; for (const [k, mm] of pomoSplit(p)) { by.set(k, (by.get(k) || 0) + mm); total += mm; } }
   if (!total) return '';
   const rows = [...by].sort((a, b) => (!a[0]) - (!b[0]) || b[1] - a[1]), max = Math.max(...rows.map(r => r[1]));
   const hrs = m => (m / 60).toFixed(1).replace('.', ',').replace(',0', '') + ' h';
@@ -3684,12 +3709,12 @@ function pomoTile(R, start) {
   const step = R > 31 ? 7 : 1, b = [];
   for (let d = new Date(start); d <= new Date(); d = addDays(d, step)) b.push({ d:new Date(d), n:0, m:0, by:{} });
   const full = pomos.filter(p => p.kind === 'focus');
-  for (const p of full) { const t = Date.parse(p.started_at); if (t < start.getTime()) continue; const i = Math.min(b.length - 1, Math.floor((t - start.getTime()) / (864e5 * step))); if (i >= 0) { b[i].m += p.minutes; if (p.minutes >= POMO_FOCUS) { b[i].n++; const k = p.proj || ''; b[i].by[k] = (b[i].by[k] || 0) + 1; } } }
+  for (const p of full) { const t = Date.parse(p.started_at); if (t < start.getTime()) continue; const i = Math.min(b.length - 1, Math.floor((t - start.getTime()) / (864e5 * step))); if (i >= 0) { b[i].m += p.minutes; if (p.minutes >= POMO_FOCUS) { b[i].n++; for (const [k, mm] of pomoSplit(p)) b[i].by[k] = (b[i].by[k] || 0) + mm / p.minutes; } } }
   const keys = subjOrder(new Set(b.flatMap(x => Object.keys(x.by))));
   const tot = b.reduce((s, x) => s + x.n, 0), mins = b.reduce((s, x) => s + x.m, 0), best = Math.max(0, ...b.map(x => x.n));
   let streak = 0; for (let d = parse(today()); ; d = addDays(d, -1)) { const k = ymd(d); if (full.some(p => p.minutes >= POMO_FOCUS && dayKey(p.started_at) === k)) streak++; else if (k !== today()) break; if (streak > 400) break; }
   const W = innerWidth > 900 ? 1100 : 680, H = innerWidth > 900 ? 190 : 150, L = 22, T = 10, Bm = 22, w = W - L - 6, h = H - T - Bm, max = niceMax(Math.max(2, best)), bw = w / b.length;
-  const bars = b.map((x, i) => { return `${stackBar(L + i * bw + bw * .18, bw * .64, T + h, h / max, x.by, keys)}<rect x="${(L + i * bw).toFixed(1)}" y="${T}" width="${bw.toFixed(1)}" height="${h}" fill="transparent" data-tip="${step === 7 ? 'Semana del ' : ''}${fmt(ymd(x.d))}: ${x.n} pomodoro${x.n === 1 ? '' : 's'}${x.m ? ` · ${(x.m / 60).toFixed(1).replace('.', ',')} h de foco` : ''}${keys.length > 1 && x.n ? ' (' + keys.filter(k => x.by[k]).map(k => `${k || 'Sin asignatura'} ${x.by[k]}`).join(', ') + ')' : ''}"/>`; }).join('');
+  const bars = b.map((x, i) => { return `${stackBar(L + i * bw + bw * .18, bw * .64, T + h, h / max, x.by, keys)}<rect x="${(L + i * bw).toFixed(1)}" y="${T}" width="${bw.toFixed(1)}" height="${h}" fill="transparent" data-tip="${step === 7 ? 'Semana del ' : ''}${fmt(ymd(x.d))}: ${x.n} pomodoro${x.n === 1 ? '' : 's'}${x.m ? ` · ${(x.m / 60).toFixed(1).replace('.', ',')} h de foco` : ''}${keys.length > 1 && x.n ? ' (' + keys.filter(k => x.by[k]).map(k => `${k || 'Sin asignatura'} ${String(+x.by[k].toFixed(1)).replace('.', ',')}`).join(', ') + ')' : ''}"/>`; }).join('');
   const labs = [0, Math.floor((b.length - 1) / 2), b.length - 1].filter((v, i, a) => a.indexOf(v) === i);
   return `<section class="card tile wide pomot">
       <h3>Pomodoros</h3>
