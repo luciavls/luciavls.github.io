@@ -1476,7 +1476,7 @@
 // ======================= Configuración de proyectos =======================
 // Proyectos por defecto (se copian a tu cuenta la primera vez; luego puedes crear más)
 const DEFAULT_PROJECTS = [
-  ...[['SIF','#1d8fe0'],['GMC','#9c4fd0'],['Fuentes de energía','#e34948'],['Automatización','#1fa98f']].map(([n, color]) => ({ name:n, group_name:'Máster', color })),
+  ...[['SIF','#1d8fe0'],['GMC','#8db32b'],['Fuentes de energía','#eb6834'],['Automatización','#1fa98f']].map(([n, color]) => ({ name:n, group_name:'Máster', color })),
   { name:'Fútbol', group_name:'', color:'#2e9e4f' },
   { name:'Talgo', group_name:'', color:'#d49a00' },
 ];
@@ -3596,7 +3596,7 @@ function pbSubjDraw() {
   const el = $('pbSubj'), cur = pomo.proj || '';
   const key = pomo.phase + '|' + cur + '|' + subjList().join('|'); if (el.dataset.k === key) return; el.dataset.k = key;
   el.innerHTML = `<span>${pomo.phase === 'focus' ? '¿Qué estudias?' : 'Asignatura del siguiente'}</span>` + subjList().map(n => `<button type="button" data-subj="${esc(n)}" aria-pressed="${n === cur}" style="--pc:${colorOf(n)}"><i></i>${esc(n)}</button>`).join('')
-    + `<button type="button" data-subj="" aria-pressed="${!cur}">Sin asignatura</button>`;
+    + `<button type="button" data-subj="" aria-pressed="${!cur}" style="--pc:${NOSUBJ}"><i></i>Sin asignatura</button>`;
 }
 $('pbSubj').onclick = e => {
   const b = e.target.closest('[data-subj]'); if (!b || !pomo) return;
@@ -3617,7 +3617,8 @@ $('pomoSkip').onclick = pomoSkip;
 document.addEventListener('visibilitychange', () => { if (!document.hidden) pomoCheck(); });
 // Asignaturas para los diagramas: orden fijo (Máster primero) y su color; sin asignatura en gris
 const subjOrder = keys => { const L = subjList(); return [...keys].sort((a, b) => (!a) - (!b) || ((L.indexOf(a) + 1 || 99) - (L.indexOf(b) + 1 || 99)) || a.localeCompare(b)); };
-const subjColor = k => k ? colorOf(k) : 'var(--c0)';
+const NOSUBJ = '#f5c518'; // sin asignatura: amarillo sol, nada de gris
+const subjColor = k => k ? colorOf(k) : NOSUBJ;
 const subjLegend = keys => keys.length > 1 || keys[0] ? `<div class="sleg">${keys.map(k => `<span><i style="--pc:${subjColor(k)}"></i>${esc(k || 'Sin asignatura')}</span>`).join('')}</div>` : '';
 // Barra apilada: segmentos de abajo arriba en el orden de las asignaturas
 const stackBar = (x, bw, base, scale, parts, keys) => { let y = base, out = ''; for (const k of keys) { const v = parts[k] || 0; if (!v) continue; const hgt = Math.max(2, v * scale); y -= hgt; out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${hgt.toFixed(1)}" style="fill:${subjColor(k)}" class="seg"/>`; } return out; };
@@ -3675,7 +3676,7 @@ function subjTile(start) {
   const untagged = by.get('') || 0;
   return `<section class="card tile wide subt">
       <h3>¿Qué estudias?</h3>
-      ${rows.map(([k, m]) => `<div class="sr"><span title="${esc(k || 'Sin asignatura')}"><i class="dot" style="--pc:${k ? colorOf(k) : 'var(--c0)'}"></i>${esc(k || 'Sin asignatura')}</span><div class="rs-bar"><i style="--pc:${k ? colorOf(k) : 'var(--c0)'};width:${Math.max(3, Math.round(m / max * 100))}%"></i></div><b>${hrs(m)} · ${Math.round(m / total * 100)}%</b></div>`).join('')}
+      ${rows.map(([k, m]) => `<div class="sr"><span title="${esc(k || 'Sin asignatura')}"><i class="dot" style="--pc:${subjColor(k)}"></i>${esc(k || 'Sin asignatura')}</span><div class="rs-bar"><i style="--pc:${subjColor(k)};width:${Math.max(3, Math.round(m / max * 100))}%"></i></div><b>${hrs(m)} · ${Math.round(m / total * 100)}%</b></div>`).join('')}
       <div class="note">Horas de foco por asignatura en el periodo.${untagged ? ' Para marcar la asignatura, toca el pomodoro flotante: se abre en grande con un botón por asignatura.' : ''}</div>
     </section>`;
 }
