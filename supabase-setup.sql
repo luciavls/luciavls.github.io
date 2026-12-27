@@ -219,3 +219,6 @@ do $$ begin
   alter publication supabase_realtime add table public.pomodoros;
 exception when duplicate_object then null; when undefined_object then null;
 end $$;
+
+-- Asignatura de cada pomodoro (proyecto de la web)
+alter table public.pomodoros add column if not exists proj text;

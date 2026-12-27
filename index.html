@@ -1076,11 +1076,12 @@
   .pomo .pt:hover { background:#232428; }
   .pomo .pr { cursor:pointer; }
   /* Pomodoro en grande: botones de 64 px, fáciles de acertar con el dedo */
-  .pbig { position:fixed; inset:0; z-index:55; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(14px,3vh,26px); padding:calc(24px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px)); background:#141414; color:#f0efec; text-align:center; animation:pvIn .22s var(--ease, ease) both; }
+  .pbig { position:fixed; inset:0; z-index:55; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; overflow-y:auto; gap:clamp(12px,2.4vh,26px); padding:calc(24px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px)); background:#141414; color:#f0efec; text-align:center; animation:pvIn .22s var(--ease, ease) both; }
   .pbig[hidden] { display:none; }
+  .pbig > :nth-child(2) { margin-top:auto; } .pbig > :last-child { margin-bottom:auto; }
   .pb-x { position:absolute; top:calc(14px + env(safe-area-inset-top,0px)); right:14px; width:52px; height:52px; border-radius:50%; background:#232428; border:1px solid #34353a; color:#f0efec; font-size:18px; display:grid; place-items:center; }
   .pb-lbl { margin:0; font:600 20px var(--f-body); color:#c3c2bd; }
-  .pb-ring { position:relative; width:min(78vw, 46vh, 380px); aspect-ratio:1; }
+  .pb-ring { position:relative; width:min(74vw, 38vh, 380px); aspect-ratio:1; flex:none; }
   .pb-ring svg { position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); }
   .pb-ring circle { fill:none; stroke-width:6; }
   .pb-ring .bg { stroke:#2c2d31; }
@@ -1092,6 +1093,18 @@
   .pbig.paused .pb-c b { opacity:.5; }
   .pb-c span { font-size:15px; color:#9a9ca1; }
   .pb-task { margin:0; font-size:18px; font-weight:600; max-width:min(560px, 100%); overflow-wrap:anywhere; min-height:1.4em; }
+  .pb-subj { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; width:min(560px, 100%); }
+  @media (max-width:600px) { .pb-subj { gap:6px; } .pb-subj button { min-height:38px; padding:7px 12px; font-size:13.5px; } }
+  .pb-subj > span { width:100%; text-align:center; font-size:13px; color:#9a9aa2; }
+  .pb-subj button { min-height:40px; padding:8px 14px; border-radius:99px; border:1px solid #3a3b40; background:#1d1e22; color:#e8e8ea; font:500 14px var(--f-sans, inherit); display:inline-flex; align-items:center; gap:7px; cursor:pointer; max-width:100%; }
+  .pb-subj button i { width:9px; height:9px; border-radius:50%; background:var(--pc); flex:none; }
+  .pb-subj button[aria-pressed="true"] { background:#f2f2f4; color:#111; border-color:#f2f2f4; }
+  .pb-subj button:focus-visible { outline:2px solid var(--acc); outline-offset:2px; }
+  .subt .sr { display:grid; grid-template-columns:minmax(0, 150px) 1fr auto; gap:10px; align-items:center; margin:8px 0; font-size:14px; }
+  .subt .sr span:first-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:flex; align-items:center; gap:7px; }
+  .subt .sr .dot { flex:none; }
+  .subt .sr .rs-bar { height:10px; margin-top:0; }
+  .subt .sr b { font:600 13px var(--f-mono); white-space:nowrap; }
   .pb-btns { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; width:min(560px, 100%); }
   .pb-btns button { flex:1 1 150px; min-height:64px; border-radius:20px; font:600 19px var(--f-body); background:#232428; border:1px solid #3a3c41; color:#f0efec; }
   .pb-btns button[hidden] { display:none; }
@@ -1121,7 +1134,7 @@
     body.pomo-on .content { padding-bottom:150px; }
   }
   @media (prefers-reduced-motion: reduce) { .pomo, .cmdk-box, .pv, .pv-body img { animation:none !important; } }
-  .stats > .pomot, .stats > .horat { grid-column:1 / -1; }
+  .stats > .pomot, .stats > .horat, .stats > .subt { grid-column:1 / -1; }
   .pomot .pomokpi { display:flex; flex-wrap:wrap; gap:10px 34px; align-items:flex-end; margin:6px 0 4px; }
   .pomot .pomokpi div { display:grid; }
   .pomot .pomokpi b { font-size:30px; font-weight:700; letter-spacing:-.03em; line-height:1.05; }
@@ -1444,6 +1457,7 @@
     <div class="pb-c"><b id="pbTime">60:00</b><span id="pbEnd"></span></div>
   </div>
   <p class="pb-task" id="pbTask"></p>
+  <div class="pb-subj" id="pbSubj" role="group" aria-label="¿Qué asignatura estudias?"></div>
   <div class="pb-btns">
     <button type="button" class="pb-main" id="pbPause">Pausar</button>
     <button type="button" class="pb-skip" id="pbSkip" hidden>Saltar descanso</button>
@@ -2324,6 +2338,7 @@ function renderStats() {
       </section>
       ${pomoTile(R, start)}
       ${hoursTile(start)}
+      ${subjTile(start)}
     </div>`;
 }
 const niceMax = m => m <= 4 ? 4 : m <= 6 ? 6 : m <= 8 ? 8 : m <= 10 ? 10 : Math.ceil(m / 10) * 10;
@@ -3418,7 +3433,8 @@ function chime(kind) {
 }
 async function loadPomos() {
   const since = new Date(Date.now() - 400 * 864e5).toISOString();
-  const { data, error } = await sb.from('pomodoros').select('id,started_at,minutes,kind,task_id').gte('started_at', since).order('started_at');
+  let { data, error } = await sb.from('pomodoros').select('id,started_at,minutes,kind,task_id,proj').gte('started_at', since).order('started_at');
+  if (error && /proj/.test(error.message)) ({ data, error } = await sb.from('pomodoros').select('id,started_at,minutes,kind,task_id').gte('started_at', since).order('started_at'));
   if (error) { pomoTable = false; pomos = lsGet('pomoLog', []); }
   else { pomoTable = true; pomos = data; }
   if (view === 'estadisticas') render();
@@ -3429,7 +3445,8 @@ async function savePomo(rec) {
   pomos.push(rec);
   if (pomoTable) {
     // el id es el de la sesión: aunque el pomodoro esté abierto en varios dispositivos, se guarda una sola vez
-    const { error } = await sb.from('pomodoros').upsert(rec, { onConflict:'id', ignoreDuplicates:true });
+    let { error } = await sb.from('pomodoros').upsert(rec, { onConflict:'id', ignoreDuplicates:true });
+    if (error && /proj/.test(error.message)) { const { proj, ...r } = rec; ({ error } = await sb.from('pomodoros').upsert(r, { onConflict:'id', ignoreDuplicates:true })); }
     if (!error) return;
     pomoTable = false; toast('Para guardar tus pomodoros en la nube falta ejecutar el script SQL nuevo en Supabase. De momento se guardan en este dispositivo.', 8000);
   }
@@ -3485,11 +3502,12 @@ async function pomoStart(taskId, sure) {
   if (!sure && pomo && pomo.phase !== 'ready') {
     const mins = pomo.phase === 'focus' ? Math.floor((POMO_FOCUS * 6e4 - Math.max(0, pomo.left ?? pomo.end - Date.now())) / 6e4) : 0;
     if (!(await window.ask('¿Reiniciar el pomodoro?', pomo.phase === 'focus' ? `Llevas ${mins} min de foco. Se empezará otra hora desde cero${mins >= 5 ? ' (los minutos que llevas se guardan)' : ''}.` : 'Se cortará el descanso y empezará otra hora de foco.', 'Reiniciar'))) return;
-    if (pomo?.phase === 'focus' && mins >= 5) savePomo({ id:pomo.sid || newId(), started_at:new Date(pomo.start).toISOString(), minutes:Math.min(mins, POMO_FOCUS - 1), kind:'focus', task_id:pomo.task });
+    if (pomo?.phase === 'focus' && mins >= 5) savePomo({ id:pomo.sid || newId(), started_at:new Date(pomo.start).toISOString(), minutes:Math.min(mins, POMO_FOCUS - 1), kind:'focus', task_id:pomo.task, proj:pomo.proj || null });
   }
   const t = tasks.find(x => x.id === taskId);
   try { actx ||= new (window.AudioContext || window.webkitAudioContext)(); actx.resume?.(); } catch {}
-  pomoSet({ sid:newId(), phase:'focus', start:Date.now(), end:Date.now() + POMO_FOCUS * 6e4, task:t?.id || null, title:t?.title || '' });
+  const proj = t ? t.proj || '' : pomo?.proj || lsGet('pomoProj', '') || '';
+  pomoSet({ sid:newId(), phase:'focus', start:Date.now(), end:Date.now() + POMO_FOCUS * 6e4, task:t?.id || null, title:t?.title || '', proj });
   if (t && t.state === 'todo') setState(t, 'doing');
   toast(`▶ 1 h de foco${t ? `: ${t.title}` : ''}`);
 }
@@ -3500,7 +3518,7 @@ async function pomoStop(ask) {
     const mins = Math.floor((POMO_FOCUS * 6e4 - Math.max(0, pomo.left ?? pomo.end - Date.now())) / 6e4);
     if (ask && !(await window.ask('¿Parar el pomodoro?', mins >= 5 ? `Llevas ${mins} minutos de foco. Se guardan como horas de foco, pero no cuenta como pomodoro completo.` : 'Aún no llevas 5 minutos, así que no se guardará.', 'Parar'))) return;
     if (!pomo) return;
-    if (mins >= 5) savePomo({ id:pomo.sid || newId(), started_at:new Date(pomo.start).toISOString(), minutes:Math.min(mins, POMO_FOCUS - 1), kind:'focus', task_id:pomo.task });
+    if (mins >= 5) savePomo({ id:pomo.sid || newId(), started_at:new Date(pomo.start).toISOString(), minutes:Math.min(mins, POMO_FOCUS - 1), kind:'focus', task_id:pomo.task, proj:pomo.proj || null });
   }
   pomoSet(null);
 }
@@ -3515,16 +3533,16 @@ function pomoCheck() {
   if (!pomo || pomo.left || pomo.phase === 'ready' || Date.now() < pomo.end) return;
   const fresh = !quietCheck && Date.now() - pomo.end < 2 * 6e4;   // solo suena si acaba de pasar, no al abrir la app horas después
   if (pomo.phase === 'focus') {
-    savePomo({ id:pomo.sid || newId(), started_at:new Date(pomo.end - POMO_FOCUS * 6e4).toISOString(), minutes:POMO_FOCUS, kind:'focus', task_id:pomo.task });
+    savePomo({ id:pomo.sid || newId(), started_at:new Date(pomo.end - POMO_FOCUS * 6e4).toISOString(), minutes:POMO_FOCUS, kind:'focus', task_id:pomo.task, proj:pomo.proj || null });
     if (fresh) { chime('break'); notify('¡Pomodoro completado! ☕', `Llevas ${pomoToday()} hoy. Ahora 10 minutos de descanso.`, 'pomo'); }
     const end0 = pomo.end;
-    pomo = Date.now() - end0 < POMO_BREAK * 6e4 ? { ...pomo, phase:'break', start:end0, end:end0 + POMO_BREAK * 6e4, left:null } : { phase:'ready', task:pomo.task, title:pomo.title };
+    pomo = Date.now() - end0 < POMO_BREAK * 6e4 ? { ...pomo, phase:'break', start:end0, end:end0 + POMO_BREAK * 6e4, left:null } : { phase:'ready', task:pomo.task, title:pomo.title, proj:pomo.proj || '' };
     lsSet('pomo', pomo);
     if (view === 'estadisticas') render();
     if (pomo.phase === 'break') { pomoCheck(); }
   } else if (pomo.phase === 'break') {
     if (fresh) { chime('focus'); notify('Descanso terminado', '¿Empezamos otro pomodoro?', 'pomo'); }
-    pomo = { phase:'ready', task:pomo.task, title:pomo.title }; lsSet('pomo', pomo);
+    pomo = { phase:'ready', task:pomo.task, title:pomo.title, proj:pomo.proj || '' }; lsSet('pomo', pomo);
   }
   pomoDraw();
 }
@@ -3541,6 +3559,7 @@ function pbDraw() {
   $('pbEnd').textContent = ready || pomo.left ? '' : 'hasta las ' + new Date(pomo.end).toLocaleTimeString('es-ES', { hour:'2-digit', minute:'2-digit' });
   $('pbArc').style.strokeDashoffset = ready ? 0 : (282.7 * (1 - left / total)).toFixed(1);
   $('pbTask').textContent = pomo.title || '';
+  pbSubjDraw();
   $('pbPause').textContent = ready ? '▶ Otro pomodoro' : pomo.left ? '▶ Seguir' : '❚❚ Pausar';
   $('pbSkip').hidden = pomo.phase !== 'break';
   $('pbStop').textContent = ready ? 'Cerrar' : 'Parar';
@@ -3562,12 +3581,25 @@ function pomoDraw() {
   const left = Math.max(0, pomo.left ?? pomo.end - Date.now()), s = Math.ceil(left / 1000);
   const mm = String(Math.floor(s / 60)).padStart(2, '0'), ss = String(s % 60).padStart(2, '0');
   $('pomoTime').textContent = `${mm}:${ss}`;
-  $('pomoLbl').textContent = (pomo.phase === 'focus' ? 'Foco' : 'Descanso') + (pomo.left ? ' · en pausa' : '') + (pomo.title ? ' · ' + pomo.title : '');
+  $('pomoLbl').textContent = (pomo.phase === 'focus' ? 'Foco' : 'Descanso') + (pomo.left ? ' · en pausa' : '') + (pomo.title ? ' · ' + pomo.title : pomo.proj ? ' · ' + pomo.proj : '');
   $('pomoPause').textContent = pomo.left ? '▶' : '❚❚'; $('pomoPause').setAttribute('aria-label', pomo.left ? 'Seguir' : 'Pausar');
   $('pomoArc').style.strokeDashoffset = (97.4 * (1 - left / total)).toFixed(2);
   document.title = `${mm}:${ss} · ${pomo.phase === 'focus' ? 'Foco' : 'Descanso'}`;
 }
 $('pomoPause').onclick = () => { if (pomo?.phase === 'ready') pomoStart(pomo.task); else pomoPause(); };
+// ---- Asignatura del pomodoro: se elige en la vista grande y se guarda con el pomodoro (sirve para las estadísticas)
+const subjList = () => { const names = projects.map(p => p.name); const m = projects.filter(p => p.group_name === 'Máster').map(p => p.name); return [...m, ...names.filter(n => !m.includes(n))]; };
+function pbSubjDraw() {
+  const el = $('pbSubj'), cur = pomo.proj || '';
+  const key = pomo.phase + '|' + cur + '|' + subjList().join('|'); if (el.dataset.k === key) return; el.dataset.k = key;
+  el.innerHTML = `<span>${pomo.phase === 'focus' ? '¿Qué estudias?' : 'Asignatura del siguiente'}</span>` + subjList().map(n => `<button type="button" data-subj="${esc(n)}" aria-pressed="${n === cur}" style="--pc:${colorOf(n)}"><i></i>${esc(n)}</button>`).join('')
+    + `<button type="button" data-subj="" aria-pressed="${!cur}">Sin asignatura</button>`;
+}
+$('pbSubj').onclick = e => {
+  const b = e.target.closest('[data-subj]'); if (!b || !pomo) return;
+  const proj = b.dataset.subj;
+  lsSet('pomoProj', proj); pomoSet({ ...pomo, proj });
+};
 // ---- Vista grande
 const pbOpen = () => { if (!pomo) return; $('pomoBig').hidden = false; pomoDraw(); $('pbPause').focus(); };
 const pbClose = () => { $('pomoBig').hidden = true; };
@@ -3619,6 +3651,20 @@ function hoursTile(start) {
       </svg>
       <div class="note">Horas de foco en el periodo según la hora del día (cuenta también los pomodoros que paraste antes de la hora). Mañana: 6–14 h · Tarde: 14–21 h · Noche: 21–6 h.</div>
       <details class="data"><summary>Ver datos</summary><table><tr><th>Hora</th><th>Horas de foco</th><th>%</th></tr>${mins.map((m, hh) => m ? `<tr><td>${H1(hh)}–${H1(hh + 1)}</td><td>${hrs(m)}</td><td>${Math.round(m / total * 100)}%</td></tr>` : '').join('')}</table></details>
+    </section>`;
+}
+// Horas de foco por asignatura en el periodo
+function subjTile(start) {
+  const by = new Map(); let total = 0;
+  for (const p of pomos) { if (p.kind !== 'focus' || Date.parse(p.started_at) < start.getTime()) continue; const k = p.proj || ''; by.set(k, (by.get(k) || 0) + p.minutes); total += p.minutes; }
+  if (!total) return '';
+  const rows = [...by].sort((a, b) => (!a[0]) - (!b[0]) || b[1] - a[1]), max = Math.max(...rows.map(r => r[1]));
+  const hrs = m => (m / 60).toFixed(1).replace('.', ',').replace(',0', '') + ' h';
+  const untagged = by.get('') || 0;
+  return `<section class="card tile wide subt">
+      <h3>¿Qué estudias?</h3>
+      ${rows.map(([k, m]) => `<div class="sr"><span title="${esc(k || 'Sin asignatura')}"><i class="dot" style="--pc:${k ? colorOf(k) : 'var(--c0)'}"></i>${esc(k || 'Sin asignatura')}</span><div class="rs-bar"><i style="--pc:${k ? colorOf(k) : 'var(--c0)'};width:${Math.max(3, Math.round(m / max * 100))}%"></i></div><b>${hrs(m)} · ${Math.round(m / total * 100)}%</b></div>`).join('')}
+      <div class="note">Horas de foco por asignatura en el periodo.${untagged ? ' Para marcar la asignatura, toca el pomodoro flotante: se abre en grande con un botón por asignatura.' : ''}</div>
     </section>`;
 }
 function pomoTile(R, start) {
