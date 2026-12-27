@@ -1142,6 +1142,9 @@
   .pomot .pomokpi button { margin-left:auto; border-radius:99px; }
   .pomoc rect:not([fill]) { fill:color-mix(in srgb, var(--acc) 55%, transparent); }
   .pomoc rect.hoy { fill:var(--acc); }
+  .pomoc rect.seg { stroke:var(--card); stroke-width:1; }
+  .sleg { display:flex; flex-wrap:wrap; gap:6px 14px; margin:8px 0 2px; font-size:12.5px; color:var(--ink2); }
+  .sleg span { display:inline-flex; align-items:center; gap:6px; } .sleg i { width:10px; height:10px; border-radius:3px; background:var(--pc); flex:none; }
   /* ---------- Al pasar el ratón: cada cosa reacciona ---------- */
   @media (hover:hover) and (prefers-reduced-motion: no-preference) {
     /* Tareas del resumen: se iluminan, el título se desplaza y aparecen acciones rápidas */
@@ -1473,7 +1476,7 @@
 // ======================= Configuración de proyectos =======================
 // Proyectos por defecto (se copian a tu cuenta la primera vez; luego puedes crear más)
 const DEFAULT_PROJECTS = [
-  ...['SIF','GMC','Fuentes de energía','Automatización'].map(n => ({ name:n, group_name:'Máster', color:'#eb6834' })),
+  ...[['SIF','#1d8fe0'],['GMC','#9c4fd0'],['Fuentes de energía','#e34948'],['Automatización','#1fa98f']].map(([n, color]) => ({ name:n, group_name:'Máster', color })),
   { name:'Fútbol', group_name:'', color:'#2e9e4f' },
   { name:'Talgo', group_name:'', color:'#d49a00' },
 ];
@@ -3612,14 +3615,22 @@ $('pomoStop').onclick = () => pomoStop(true);
 const pomoSkip = () => { if (pomo?.phase === 'break') pomoStart(pomo.task, true); };
 $('pomoSkip').onclick = pomoSkip;
 document.addEventListener('visibilitychange', () => { if (!document.hidden) pomoCheck(); });
+// Asignaturas para los diagramas: orden fijo (Máster primero) y su color; sin asignatura en gris
+const subjOrder = keys => { const L = subjList(); return [...keys].sort((a, b) => (!a) - (!b) || ((L.indexOf(a) + 1 || 99) - (L.indexOf(b) + 1 || 99)) || a.localeCompare(b)); };
+const subjColor = k => k ? colorOf(k) : 'var(--c0)';
+const subjLegend = keys => keys.length > 1 || keys[0] ? `<div class="sleg">${keys.map(k => `<span><i style="--pc:${subjColor(k)}"></i>${esc(k || 'Sin asignatura')}</span>`).join('')}</div>` : '';
+// Barra apilada: segmentos de abajo arriba en el orden de las asignaturas
+const stackBar = (x, bw, base, scale, parts, keys) => { let y = base, out = ''; for (const k of keys) { const v = parts[k] || 0; if (!v) continue; const hgt = Math.max(2, v * scale); y -= hgt; out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${hgt.toFixed(1)}" style="fill:${subjColor(k)}" class="seg"/>`; } return out; };
 // ¿A qué horas estudias? Reparte cada bloque de foco minuto a minuto entre las horas del día
 function hoursTile(start) {
-  const mins = new Array(24).fill(0);
+  const mins = new Array(24).fill(0), by = Array.from({ length:24 }, () => ({})), seen = new Set();
   for (const p of pomos) {
     if (p.kind !== 'focus') continue;
     let t = Date.parse(p.started_at); if (t < start.getTime()) continue;
-    for (let k = 0; k < p.minutes; k++, t += 6e4) mins[new Date(t).getHours()]++;
+    const k = p.proj || ''; seen.add(k);
+    for (let j = 0; j < p.minutes; j++, t += 6e4) { const hr = new Date(t).getHours(); mins[hr]++; by[hr][k] = (by[hr][k] || 0) + 1; }
   }
+  const keys = subjOrder(seen);
   const total = mins.reduce((a, b) => a + b, 0);
   const H1 = h => `${String(h % 24).padStart(2, '0')}:00`;
   const hrs = m => (m / 60).toFixed(1).replace('.', ',').replace(',0', '') + ' h';
@@ -3636,9 +3647,9 @@ function hoursTile(start) {
   const W = innerWidth > 900 ? 1100 : 680, Hh = innerWidth > 900 ? 200 : 160, L = 30, T = 12, B = 24, w = W - L - 6, h = Hh - T - B, n = z - a + 1, bw = w / n, max = Math.max(...mins);
   const ytop = Math.max(1, Math.ceil(max / 60)) * 60;
   const bars = mins.slice(a, z + 1).map((m, i) => {
-    const hh = a + i, bh = m / ytop * h, hot = hh === bi || hh === (bi + 1) % 24;
-    return `<rect x="${(L + i * bw + bw * .14).toFixed(1)}" y="${(T + h - bh).toFixed(1)}" width="${(bw * .72).toFixed(1)}" height="${Math.max(m ? 2 : 0, bh).toFixed(1)}" rx="3" class="${hot && m ? 'hoy' : ''}"/>`
-      + `<rect x="${(L + i * bw).toFixed(1)}" y="${T}" width="${bw.toFixed(1)}" height="${h}" fill="transparent" data-tip="${H1(hh)}–${H1(hh + 1)}: ${m ? hrs(m) + ' de foco' : 'nada'} · ${Math.round(m / total * 100)}%"/>`;
+    const hh = a + i, detail = keys.filter(k => by[hh][k]).map(k => `${k || 'Sin asignatura'} ${hrs(by[hh][k])}`).join(', ');
+    return stackBar(L + i * bw + bw * .14, bw * .72, T + h, h / ytop, by[hh], keys)
+      + `<rect x="${(L + i * bw).toFixed(1)}" y="${T}" width="${bw.toFixed(1)}" height="${h}" fill="transparent" data-tip="${H1(hh)}–${H1(hh + 1)}: ${m ? hrs(m) + ' de foco' : 'nada'} · ${Math.round(m / total * 100)}%${keys.length > 1 && m ? ' (' + detail + ')' : ''}"/>`;
   }).join('');
   const labs = []; for (let hh = a; hh <= z; hh++) if (hh % 2 === 0) labs.push(`<text x="${(L + (hh - a) * bw + bw / 2).toFixed(1)}" y="${Hh - 6}" text-anchor="middle">${hh}h</text>`);
   return `<section class="card tile wide horat">
@@ -3649,6 +3660,7 @@ function hoursTile(start) {
         ${[0, ytop / 2, ytop].map(v => `<line class="grid-l" x1="${L}" x2="${W - 6}" y1="${T + h - v / ytop * h}" y2="${T + h - v / ytop * h}"/><text x="${L - 6}" y="${T + h - v / ytop * h + 4}" text-anchor="end">${hrs(v).replace(' h', 'h')}</text>`).join('')}
         ${bars}${labs.join('')}
       </svg>
+      ${subjLegend(keys)}
       <div class="note">Horas de foco en el periodo según la hora del día (cuenta también los pomodoros que paraste antes de la hora). Mañana: 6–14 h · Tarde: 14–21 h · Noche: 21–6 h.</div>
       <details class="data"><summary>Ver datos</summary><table><tr><th>Hora</th><th>Horas de foco</th><th>%</th></tr>${mins.map((m, hh) => m ? `<tr><td>${H1(hh)}–${H1(hh + 1)}</td><td>${hrs(m)}</td><td>${Math.round(m / total * 100)}%</td></tr>` : '').join('')}</table></details>
     </section>`;
@@ -3669,13 +3681,14 @@ function subjTile(start) {
 }
 function pomoTile(R, start) {
   const step = R > 31 ? 7 : 1, b = [];
-  for (let d = new Date(start); d <= new Date(); d = addDays(d, step)) b.push({ d:new Date(d), n:0, m:0 });
+  for (let d = new Date(start); d <= new Date(); d = addDays(d, step)) b.push({ d:new Date(d), n:0, m:0, by:{} });
   const full = pomos.filter(p => p.kind === 'focus');
-  for (const p of full) { const t = Date.parse(p.started_at); if (t < start.getTime()) continue; const i = Math.min(b.length - 1, Math.floor((t - start.getTime()) / (864e5 * step))); if (i >= 0) { b[i].m += p.minutes; if (p.minutes >= POMO_FOCUS) b[i].n++; } }
+  for (const p of full) { const t = Date.parse(p.started_at); if (t < start.getTime()) continue; const i = Math.min(b.length - 1, Math.floor((t - start.getTime()) / (864e5 * step))); if (i >= 0) { b[i].m += p.minutes; if (p.minutes >= POMO_FOCUS) { b[i].n++; const k = p.proj || ''; b[i].by[k] = (b[i].by[k] || 0) + 1; } } }
+  const keys = subjOrder(new Set(b.flatMap(x => Object.keys(x.by))));
   const tot = b.reduce((s, x) => s + x.n, 0), mins = b.reduce((s, x) => s + x.m, 0), best = Math.max(0, ...b.map(x => x.n));
   let streak = 0; for (let d = parse(today()); ; d = addDays(d, -1)) { const k = ymd(d); if (full.some(p => p.minutes >= POMO_FOCUS && dayKey(p.started_at) === k)) streak++; else if (k !== today()) break; if (streak > 400) break; }
   const W = innerWidth > 900 ? 1100 : 680, H = innerWidth > 900 ? 190 : 150, L = 22, T = 10, Bm = 22, w = W - L - 6, h = H - T - Bm, max = niceMax(Math.max(2, best)), bw = w / b.length;
-  const bars = b.map((x, i) => { const bh = x.n / max * h; return `<rect x="${(L + i * bw + bw * .18).toFixed(1)}" y="${(T + h - bh).toFixed(1)}" width="${(bw * .64).toFixed(1)}" height="${Math.max(x.n ? 2 : 0, bh).toFixed(1)}" rx="${Math.min(4, bw * .2).toFixed(1)}" class="${ymd(x.d) === today() ? 'hoy' : ''}"/><rect x="${(L + i * bw).toFixed(1)}" y="${T}" width="${bw.toFixed(1)}" height="${h}" fill="transparent" data-tip="${step === 7 ? 'Semana del ' : ''}${fmt(ymd(x.d))}: ${x.n} pomodoro${x.n === 1 ? '' : 's'}${x.m ? ` · ${(x.m / 60).toFixed(1).replace('.', ',')} h de foco` : ''}"/>`; }).join('');
+  const bars = b.map((x, i) => { return `${stackBar(L + i * bw + bw * .18, bw * .64, T + h, h / max, x.by, keys)}<rect x="${(L + i * bw).toFixed(1)}" y="${T}" width="${bw.toFixed(1)}" height="${h}" fill="transparent" data-tip="${step === 7 ? 'Semana del ' : ''}${fmt(ymd(x.d))}: ${x.n} pomodoro${x.n === 1 ? '' : 's'}${x.m ? ` · ${(x.m / 60).toFixed(1).replace('.', ',')} h de foco` : ''}${keys.length > 1 && x.n ? ' (' + keys.filter(k => x.by[k]).map(k => `${k || 'Sin asignatura'} ${x.by[k]}`).join(', ') + ')' : ''}"/>`; }).join('');
   const labs = [0, Math.floor((b.length - 1) / 2), b.length - 1].filter((v, i, a) => a.indexOf(v) === i);
   return `<section class="card tile wide pomot">
       <h3>Pomodoros</h3>
@@ -3687,6 +3700,7 @@ function pomoTile(R, start) {
         ${bars}
         ${labs.map(i => `<text x="${(L + i * bw + bw / 2).toFixed(1)}" y="${H - 5}" text-anchor="${i === 0 ? 'start' : i === b.length - 1 ? 'end' : 'middle'}">${fmt(ymd(b[i].d))}</text>`).join('')}
       </svg>
+      ${subjLegend(keys)}
       <details class="data"><summary>Ver datos</summary><table><tr><th>${step === 7 ? 'Semana del' : 'Día'}</th><th>Pomodoros</th><th>Horas de foco</th></tr>${b.slice().reverse().map(x => `<tr><td>${fmt(ymd(x.d))}</td><td>${x.n}</td><td>${(x.m / 60).toFixed(1).replace('.', ',')}</td></tr>`).join('')}</table></details>
     </section>`;
 }
