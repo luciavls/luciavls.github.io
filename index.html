@@ -3643,7 +3643,7 @@ $('pomoSkip').onclick = pomoSkip;
 document.addEventListener('visibilitychange', () => { if (!document.hidden) pomoCheck(); });
 // Asignaturas para los diagramas: orden fijo (Máster primero) y su color; sin asignatura en gris
 const subjOrder = keys => { const L = subjList(); return [...keys].sort((a, b) => (!a) - (!b) || ((L.indexOf(a) + 1 || 99) - (L.indexOf(b) + 1 || 99)) || a.localeCompare(b)); };
-const NOSUBJ = '#f5c518'; // sin asignatura: amarillo sol, nada de gris
+const NOSUBJ = '#b99af0'; // sin asignatura: lavanda, nada de gris (el amarillo es de Complejos)
 const subjColor = k => k ? colorOf(k) : NOSUBJ;
 const subjLegend = keys => keys.length > 1 || keys[0] ? `<div class="sleg">${keys.map(k => `<span><i style="--pc:${subjColor(k)}"></i>${esc(k || 'Sin asignatura')}</span>`).join('')}</div>` : '';
 // Barra apilada: segmentos de abajo arriba en el orden de las asignaturas
