@@ -308,7 +308,27 @@
   details.data { margin-top:10px; font-size:12px; color:var(--mute); }
   details.data table { border-collapse:collapse; margin-top:6px; width:100%; }
   details.data td, details.data th { text-align:left; padding:3px 6px; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums; }
-  .tip { position:fixed; z-index:40; pointer-events:none; background:var(--ink); color:var(--bg); font-size:12px; padding:6px 9px; border-radius:8px; max-width:220px; box-shadow:var(--shadow); }
+  .tip { position:fixed; left:0; top:0; z-index:40; pointer-events:none; min-width:150px; max-width:260px; padding:10px 12px; border-radius:16px; color:var(--ink); font-size:12.5px; line-height:1.35;
+    background:color-mix(in srgb, var(--card) 72%, transparent); border:1px solid color-mix(in srgb, #fff 55%, transparent); -webkit-backdrop-filter:blur(22px) saturate(180%); backdrop-filter:blur(22px) saturate(180%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.6), 0 14px 34px -10px rgba(20,20,40,.35); opacity:0; transform:translate3d(var(--tx,0), var(--ty,0), 0) scale(.92); transform-origin:var(--to, 0 100%);
+    transition:opacity .16s ease, transform .22s cubic-bezier(.2,.9,.3,1.25); }
+  .tip.on { opacity:1; transform:translate3d(var(--tx,0), var(--ty,0), 0) scale(1); }
+  .tip[hidden] { display:block !important; visibility:hidden; }
+  .tip .tt-h { font-weight:700; font-size:13.5px; letter-spacing:-.01em; }
+  .tip .tt-v { color:var(--ink2); margin-top:1px; }
+  .tip .tt-r { display:grid; gap:4px; margin-top:8px; padding-top:8px; border-top:1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
+  .tip .tt-r div { display:grid; grid-template-columns:auto 1fr auto; gap:8px; align-items:center; }
+  .tip .tt-r i { width:9px; height:9px; border-radius:3px; background:var(--pc); box-shadow:0 0 0 2px color-mix(in srgb, var(--pc) 22%, transparent); }
+  .tip .tt-r b { font-variant-numeric:tabular-nums; font-weight:700; }
+  :root[data-theme="dark"] .tip { border-color:rgba(255,255,255,.12); box-shadow:inset 0 1px 0 rgba(255,255,255,.1), 0 16px 36px -10px rgba(0,0,0,.7); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tip { border-color:rgba(255,255,255,.12); box-shadow:inset 0 1px 0 rgba(255,255,255,.1), 0 16px 36px -10px rgba(0,0,0,.7); } }
+  /* columna bajo el puntero y animaciones de entrada de las gráficas */
+  .chart rect[data-tip] { transition:fill .18s; } .chart rect[data-tip]:hover { fill:color-mix(in srgb, var(--ink) 6%, transparent); }
+  .st-anim .pomoc .seg { transform-box:fill-box; transform-origin:50% 100%; animation:barUp .7s cubic-bezier(.2,.8,.2,1) both; animation-delay:var(--d, 0ms); }
+  @keyframes barUp { from { transform:scaleY(0); opacity:0; } to { transform:none; opacity:1; } }
+  .st-anim .subt .rs-bar i { transform-origin:0 50%; animation:barRight .9s cubic-bezier(.2,.8,.2,1) both; animation-delay:var(--d, 0ms); }
+  @keyframes barRight { from { transform:scaleX(0); } to { transform:none; } }
+  @media (prefers-reduced-motion:reduce) { .pomoc .seg, .subt .rs-bar i { animation:none; } .tip { transition:none; } }
 
   /* ---------- Diálogos y avisos ---------- */
   dialog { border:1px solid var(--line); border-radius:18px; background:var(--card); color:var(--ink); width:min(500px,94vw); max-height:92vh; padding:22px; box-shadow:var(--shadow); }
@@ -860,7 +880,7 @@
   @media (prefers-reduced-motion: no-preference) { #content > * { animation:rise .22s ease-out both; } @keyframes rise { from { opacity:.0; transform:translateY(4px); } } }
   .fab { display:none; }
   @media (max-width:900px) {
-    .nav { position:fixed; left:0; right:0; bottom:0; z-index:20; display:grid !important; grid-template-columns:repeat(6,1fr); gap:0; border-top:1px solid var(--line); background:color-mix(in srgb, var(--card) 92%, transparent);
+    .nav { position:fixed; left:0; right:0; bottom:0; z-index:20; display:grid !important; grid-template-columns:repeat(6,1fr); gap:0; border-top:1px solid var(--glass-b); background:var(--glass); -webkit-backdrop-filter:blur(26px) saturate(170%); backdrop-filter:blur(26px) saturate(170%);
            backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); padding:6px max(4px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px)); overflow:visible; }
     .nav a { flex-direction:column; gap:3px; padding:6px 2px; font-size:11px; border-radius:10px; justify-content:center; text-align:center; }
     .nav a svg.i { width:22px; height:22px; }
@@ -1136,18 +1156,24 @@
   @media (prefers-reduced-motion: reduce) { .pomo, .cmdk-box, .pv, .pv-body img { animation:none !important; } }
   .stats > .pomot, .stats > .horat, .stats > .subt, .stats > .tkpi, .stats > .st-sec { grid-column:1 / -1; }
   /* ---- Estadísticas estilo iPhone: fondo de color, tarjetas de cristal, lo importante grande ---- */
-  body.v-stats { --glass:rgba(255,255,255,.58); --glass-b:rgba(255,255,255,.75); --glass-hi:rgba(255,255,255,.9); --glass-sh:0 10px 30px -12px rgba(40,30,80,.18), 0 1px 2px rgba(40,30,80,.06); --gap:color-mix(in srgb, #fff 70%, transparent); }
-  :root[data-theme="dark"] body.v-stats { --glass:rgba(38,39,46,.52); --glass-b:rgba(255,255,255,.09); --glass-hi:rgba(255,255,255,.14); --glass-sh:0 12px 34px -14px rgba(0,0,0,.6); --gap:rgba(30,31,38,.9); }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.v-stats { --glass:rgba(38,39,46,.52); --glass-b:rgba(255,255,255,.09); --glass-hi:rgba(255,255,255,.14); --glass-sh:0 12px 34px -14px rgba(0,0,0,.6); --gap:rgba(30,31,38,.9); } }
-  body.v-stats .topbar { background:color-mix(in srgb, var(--bg) 55%, transparent); -webkit-backdrop-filter:blur(20px) saturate(160%); backdrop-filter:blur(20px) saturate(160%); }
-  body.v-stats .main { background-attachment:fixed; background-color:var(--bg);
+  body { --glass:rgba(255,255,255,.58); --glass-b:rgba(255,255,255,.75); --glass-hi:rgba(255,255,255,.9); --glass-sh:0 10px 30px -12px rgba(40,30,80,.18), 0 1px 2px rgba(40,30,80,.06); --gap:color-mix(in srgb, #fff 70%, transparent); }
+  :root[data-theme="dark"] body { --glass:rgba(38,39,46,.52); --glass-b:rgba(255,255,255,.09); --glass-hi:rgba(255,255,255,.14); --glass-sh:0 12px 34px -14px rgba(0,0,0,.6); --gap:rgba(30,31,38,.9); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body { --glass:rgba(38,39,46,.52); --glass-b:rgba(255,255,255,.09); --glass-hi:rgba(255,255,255,.14); --glass-sh:0 12px 34px -14px rgba(0,0,0,.6); --gap:rgba(30,31,38,.9); } }
+  /* cristal de la barra de arriba en un pseudo-elemento: un backdrop-filter en la barra rompería el botón + flotante (position:fixed) que va dentro */
+  body:not(.v-logros) #appView .topbar { background:transparent; isolation:isolate; }
+  body:not(.v-logros) #appView .topbar::before { content:""; position:absolute; inset:0; z-index:-1; background:color-mix(in srgb, var(--bg) 55%, transparent); -webkit-backdrop-filter:blur(20px) saturate(160%); backdrop-filter:blur(20px) saturate(160%); }
+  body:not(.v-logros) #appView { background-attachment:fixed; background-color:var(--bg);
     background-image:radial-gradient(38% 46% at 12% 8%, color-mix(in srgb, #eb6834 34%, transparent), transparent 70%),
       radial-gradient(40% 50% at 92% 18%, color-mix(in srgb, #5b5bd6 32%, transparent), transparent 72%),
       radial-gradient(46% 52% at 70% 92%, color-mix(in srgb, #1fa98f 28%, transparent), transparent 72%),
       radial-gradient(36% 40% at 20% 85%, color-mix(in srgb, #f5c518 24%, transparent), transparent 70%); }
-  body.v-stats .stats .card, body.v-stats .segc { background:var(--glass); border:1px solid var(--glass-b); box-shadow:inset 0 1px 0 var(--glass-hi), var(--glass-sh);
+  body:not(.v-logros) #appView .content .card, #appView .pop, .segc { background:var(--glass); border:1px solid var(--glass-b); box-shadow:inset 0 1px 0 var(--glass-hi), var(--glass-sh);
     -webkit-backdrop-filter:blur(26px) saturate(170%); backdrop-filter:blur(26px) saturate(170%); }
   body.v-stats .stats .card { border-radius:26px; }
+  #appView .content .card { border-radius:max(18px, 1em); transition:transform .25s var(--ease), box-shadow .25s var(--ease), background .25s; }
+  body:not(.v-logros) #appView .side { background:color-mix(in srgb, var(--panel) 55%, transparent); border-right-color:var(--glass-b); }
+  #appView .nav a { transition:background .2s, color .2s, transform .15s; } #appView .nav a:hover { background:var(--glass); } #appView .nav a:active { transform:scale(.97); }
+  @media (hover:hover) { #appView .content .card.tile:hover { transform:translateY(-2px); box-shadow:inset 0 1px 0 var(--glass-hi), 0 18px 40px -16px rgba(40,30,80,.28); } }
   body.v-stats .stats { gap:14px; }
   body.v-stats .tile { padding:20px 22px; }
   body.v-stats .tile h3 { font-size:17px; font-weight:700; letter-spacing:-.01em; margin-bottom:6px; }
@@ -1548,7 +1574,7 @@ const VIEWS = ['lista','calendario','proyectos','archivos','estadisticas','logro
 let sb = null, user = null, tasks = [], general = [], loaded = false;
 let editing = null, pending = [];
 let view = 'lista', listFilter = 'open', projFilter = '';
-let calMode = 'month', calSel = null, statsRange = 30;
+let calMode = 'month', calSel = null, statsRange = 30, lastView = '', statsKey = '';
 
 // ======================= Utilidades =======================
 const $ = id => document.getElementById(id);
@@ -2026,6 +2052,7 @@ function render() {
   $('fab').hidden = view === 'logros' || view === 'archivos';
   if (!loaded) { $('content').innerHTML = `<div class="skel" aria-label="Cargando tus tareas"><i style="width:30%;height:14px"></i><i style="width:60%;height:18px"></i><div class="skrow"><i style="height:180px"></i><i style="height:180px"></i></div>${'<i style="height:56px"></i>'.repeat(5)}</div>`; return; }
   ({ lista:renderList, calendario:renderCal, proyectos:renderBoard, archivos:renderFiles, estadisticas:renderStats, logros:renderLogros })[view]();
+  lastView = view;
 }
 const projSelect = () => `<select id="fProj" aria-label="Filtrar por proyecto">${projOptions(projFilter, true)}</select>`;
 
@@ -2361,11 +2388,14 @@ function renderStats() {
 
   const mon = monday(now), load = DOW.map((x, i) => { const k = ymd(addDays(mon, i)); const l = all.filter(t => t.due === k); return { x, k, n:l.length, done:l.filter(t => t.state === 'done').length }; });
 
+  // las animaciones de entrada solo al llegar a Estadísticas o cambiar el periodo o el proyecto, no en cada refresco
+  const key = R + '|' + projFilter, anim = lastView !== 'estadisticas' || key !== statsKey; statsKey = key;
+  if (anim) requestAnimationFrame(countUp);
   const kpi = (n, label, cls = '') => `<div class="${cls}"><b>${n}</b><small>${label}</small></div>`;
   $('content').innerHTML = `
     <div class="head st-head"><h2 class="sec">Estadísticas</h2>
       <div class="st-ctrl">${projSelect()}<div class="segc" role="radiogroup" aria-label="Periodo">${[[7,'7 días'],[30,'30 días'],[90,'3 meses']].map(([v,n]) => `<button type="button" role="radio" aria-checked="${v===R}" data-range="${v}">${n}</button>`).join('')}</div></div></div>
-    <div class="stats">
+    <div class="stats${anim ? ' st-anim' : ''}">
       ${pomoTile(R, start)}
       ${subjTile(start)}
       ${hoursTile(start)}
@@ -2391,6 +2421,14 @@ function renderStats() {
         <details class="data"><summary>Ver datos</summary><table><tr><th>Día</th><th>Tareas</th><th>Hechas</th></tr>${load.map((l, i) => `<tr><td>${DOWL[i]} ${parse(l.k).getDate()}</td><td>${l.n}</td><td>${l.done}</td></tr>`).join('')}</table></details>
       </section>
     </div>`;
+}
+function countUp() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (const el of document.querySelectorAll('.count[data-to]')) {
+    const to = +el.dataset.to, t0 = performance.now(), dec = to % 1 ? 1 : 0;
+    const f = t => { const k = Math.min(1, (t - t0) / 900), v = to * (1 - Math.pow(1 - k, 3)); el.textContent = v.toFixed(dec).replace('.', ','); if (k < 1) requestAnimationFrame(f); else el.textContent = String(to).replace('.', ','); };
+    requestAnimationFrame(f);
+  }
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-range]'); if (b && view === 'estadisticas') { statsRange = +b.dataset.range; render(); } });
 const niceMax = m => m <= 4 ? 4 : m <= 6 ? 6 : m <= 8 ? 8 : m <= 10 ? 10 : Math.ceil(m / 10) * 10;
@@ -2565,13 +2603,26 @@ document.addEventListener('drop', async e => {
 });
 
 // Tooltip de las gráficas
+// «Título: valor (A 1, B 2)» se pinta con cabecera, valor y una fila por asignatura con su color
+function tipHTML(t) {
+  const m = t.match(/^([^:]+):\s*(.*?)(?:\s*\((.*)\))?$/);
+  if (!m) return `<div class="tt-h">${esc(t)}</div>`;
+  const rows = (m[3] || '').split(', ').map(x => x.match(/^(.*?)\s+([\d.,]+(?:\s*h)?)$/)).filter(Boolean);
+  const dot = n => n === 'Sin asignatura' ? NOSUBJ : projects.some(p => p.name === n) ? colorOf(n) : 'var(--mute)';
+  return `<div class="tt-h">${esc(m[1])}</div><div class="tt-v">${esc(m[2])}</div>`
+    + (rows.length ? `<div class="tt-r">${rows.map(([, n, v]) => `<div><i style="--pc:${dot(n)}"></i><span>${esc(n)}</span><b>${esc(v)}</b></div>`).join('')}</div>` : '');
+}
+let tipEl = null;
 document.addEventListener('pointermove', e => {
   const el = e.target.closest?.('[data-tip]'), tip = $('tip');
-  if (!el) { tip.hidden = true; return; }
-  tip.textContent = el.dataset.tip; tip.hidden = false;
-  tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 12) + 'px';
-  tip.style.top = Math.max(8, e.clientY - tip.offsetHeight - 10) + 'px';
+  if (!el) { if (tipEl) { tip.classList.remove('on'); tipEl = null; } return; }
+  if (el !== tipEl) { tipEl = el; tip.innerHTML = tipHTML(el.dataset.tip); tip.hidden = false; requestAnimationFrame(() => tip.classList.add('on')); }
+  const w = tip.offsetWidth, h = tip.offsetHeight, right = e.clientX + 16 + w > innerWidth - 8, below = e.clientY - h - 14 < 8;
+  tip.style.setProperty('--tx', (right ? e.clientX - w - 16 : e.clientX + 16) + 'px');
+  tip.style.setProperty('--ty', (below ? e.clientY + 18 : e.clientY - h - 14) + 'px');
+  tip.style.setProperty('--to', `${right ? '100%' : '0'} ${below ? '0' : '100%'}`);
 });
+document.addEventListener('pointerleave', () => { $('tip').classList.remove('on'); tipEl = null; });
 
 // Avisos y ajustes
 function closePops() { for (const [b, p] of [['bellBtn','bellPop'],['gearBtn','gearPop']]) { $(p).hidden = true; $(b).setAttribute('aria-expanded', 'false'); } }
@@ -3700,8 +3751,9 @@ const stackBar = (x, bw, base, scale, parts, keys) => {
   const ks = keys.filter(k => parts[k] > 0); let y = base, out = '';
   ks.forEach((k, i) => { const hgt = Math.max(3, parts[k] * scale), top = i === ks.length - 1, r = Math.min(4, bw / 2, hgt - 2);
     y -= hgt; const y0 = y + (i ? 0 : 0), hh = hgt - (i ? 2 : 0); // 2px de aire entre tramos
-    out += top && r > 0 ? `<path class="seg" style="fill:${subjColor(k)}" d="M${x.toFixed(1)} ${(y0 + hh).toFixed(1)}V${(y0 + r).toFixed(1)}q0 -${r} ${r} -${r}h${(bw - 2 * r).toFixed(1)}q${r} 0 ${r} ${r}V${(y0 + hh).toFixed(1)}Z"/>`
-      : `<rect class="seg" x="${x.toFixed(1)}" y="${y0.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1, hh).toFixed(1)}" style="fill:${subjColor(k)}"/>`; });
+    const dl = `--d:${Math.round(x * .5 + i * 40)}ms;`;
+    out += top && r > 0 ? `<path class="seg" style="${dl}fill:${subjColor(k)}" d="M${x.toFixed(1)} ${(y0 + hh).toFixed(1)}V${(y0 + r).toFixed(1)}q0 -${r} ${r} -${r}h${(bw - 2 * r).toFixed(1)}q${r} 0 ${r} ${r}V${(y0 + hh).toFixed(1)}Z"/>`
+      : `<rect class="seg" x="${x.toFixed(1)}" y="${y0.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1, hh).toFixed(1)}" style="${dl}fill:${subjColor(k)}"/>`; });
   return out;
 };
 // ¿A qué horas estudias? Reparte cada bloque de foco minuto a minuto entre las horas del día
@@ -3755,7 +3807,7 @@ function subjTile(start) {
   const untagged = by.get('') || 0;
   return `<section class="card tile wide subt">
       <h3>¿Qué estudias?</h3>
-      ${rows.map(([k, m]) => `<div class="sr"><span title="${esc(k || 'Sin asignatura')}"><i class="dot" style="--pc:${subjColor(k)}"></i>${esc(k || 'Sin asignatura')}</span><div class="rs-bar"><i style="--pc:${subjColor(k)};width:${Math.max(3, Math.round(m / max * 100))}%"></i></div><b>${hrs(m)} <small>${Math.round(m / total * 100)}%</small></b></div>`).join('')}
+      ${rows.map(([k, m], i) => `<div class="sr" style="--d:${i * 70}ms"><span title="${esc(k || 'Sin asignatura')}"><i class="dot" style="--pc:${subjColor(k)}"></i>${esc(k || 'Sin asignatura')}</span><div class="rs-bar"><i style="--d:${i * 70}ms;--pc:${subjColor(k)};width:${Math.max(3, Math.round(m / max * 100))}%"></i></div><b>${hrs(m)} <small>${Math.round(m / total * 100)}%</small></b></div>`).join('')}
       ${untagged ? '<div class="note">Elige la asignatura tocando el pomodoro flotante.</div>' : ''}
     </section>`;
 }
@@ -3773,7 +3825,7 @@ function pomoTile(R, start) {
   const hN = (mins / 60).toFixed(1).replace('.', ',').replace(',0', ''), per = R === 7 ? 'en 7 días' : R === 30 ? 'en 30 días' : 'en 3 meses';
   return `<section class="card tile wide pomot">
       <div class="fhero">
-        <div class="fmain"><small>Foco ${per}</small><b>${hN}<span> h</span></b></div>
+        <div class="fmain"><small>Foco ${per}</small><b><em class="count" data-to="${(mins / 60).toFixed(1)}">${hN}</em><span> h</span></b></div>
         <div class="pomokpi"><div><b>${pomoToday()}</b><small>hoy</small></div><div><b>${tot}</b><small>pomodoros</small></div><div><b>${streak}</b><small>día${streak === 1 ? '' : 's'} seguido${streak === 1 ? '' : 's'}</small></div></div>
         <button class="primary glassbtn" data-act="pomo" ${pomo && pomo.phase !== 'ready' ? 'disabled' : ''}>▶ Empezar 1 h</button>
       </div>
