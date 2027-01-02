@@ -1161,7 +1161,11 @@
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body { --glass:rgba(38,39,46,.52); --glass-b:rgba(255,255,255,.09); --glass-hi:rgba(255,255,255,.14); --glass-sh:0 12px 34px -14px rgba(0,0,0,.6); --gap:rgba(30,31,38,.9); } }
   /* cristal de la barra de arriba en un pseudo-elemento: un backdrop-filter en la barra rompería el botón + flotante (position:fixed) que va dentro */
   body:not(.v-logros) #appView .topbar { background:transparent; isolation:isolate; }
-  body:not(.v-logros) #appView .topbar::before { content:""; position:absolute; inset:0; z-index:-1; background:color-mix(in srgb, var(--bg) 55%, transparent); -webkit-backdrop-filter:blur(20px) saturate(160%); backdrop-filter:blur(20px) saturate(160%); }
+  body:not(.v-logros) #appView .topbar::before { content:""; position:absolute; inset:0 0 -18px; z-index:-1; pointer-events:none; opacity:0; transition:opacity .25s ease;
+    background:linear-gradient(to bottom, color-mix(in srgb, var(--bg) 60%, transparent), color-mix(in srgb, var(--bg) 25%, transparent) 70%, transparent);
+    -webkit-backdrop-filter:blur(18px) saturate(160%); backdrop-filter:blur(18px) saturate(160%);
+    -webkit-mask-image:linear-gradient(to bottom, #000 55%, transparent); mask-image:linear-gradient(to bottom, #000 55%, transparent); }
+  body.scrolled:not(.v-logros) #appView .topbar::before { opacity:1; }
   body:not(.v-logros) #appView { background-attachment:fixed; background-color:var(--bg);
     background-image:radial-gradient(38% 46% at 12% 8%, color-mix(in srgb, #eb6834 34%, transparent), transparent 70%),
       radial-gradient(40% 50% at 92% 18%, color-mix(in srgb, #5b5bd6 32%, transparent), transparent 72%),
@@ -2430,6 +2434,8 @@ function countUp() {
     requestAnimationFrame(f);
   }
 }
+// la barra de arriba solo se vuelve de cristal cuando hay contenido pasando por debajo
+addEventListener('scroll', () => document.body.classList.toggle('scrolled', scrollY > 4), { passive:true });
 document.addEventListener('click', e => { const b = e.target.closest('[data-range]'); if (b && view === 'estadisticas') { statsRange = +b.dataset.range; render(); } });
 const niceMax = m => m <= 4 ? 4 : m <= 6 ? 6 : m <= 8 ? 8 : m <= 10 ? 10 : Math.ceil(m / 10) * 10;
 function lineChart(b, step) {
