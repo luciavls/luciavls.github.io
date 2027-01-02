@@ -1134,7 +1134,56 @@
     body.pomo-on .content { padding-bottom:150px; }
   }
   @media (prefers-reduced-motion: reduce) { .pomo, .cmdk-box, .pv, .pv-body img { animation:none !important; } }
-  .stats > .pomot, .stats > .horat, .stats > .subt { grid-column:1 / -1; }
+  .stats > .pomot, .stats > .horat, .stats > .subt, .stats > .tkpi, .stats > .st-sec { grid-column:1 / -1; }
+  /* ---- Estadísticas estilo iPhone: fondo de color, tarjetas de cristal, lo importante grande ---- */
+  body.v-stats { --glass:rgba(255,255,255,.58); --glass-b:rgba(255,255,255,.75); --glass-hi:rgba(255,255,255,.9); --glass-sh:0 10px 30px -12px rgba(40,30,80,.18), 0 1px 2px rgba(40,30,80,.06); --gap:color-mix(in srgb, #fff 70%, transparent); }
+  :root[data-theme="dark"] body.v-stats { --glass:rgba(38,39,46,.52); --glass-b:rgba(255,255,255,.09); --glass-hi:rgba(255,255,255,.14); --glass-sh:0 12px 34px -14px rgba(0,0,0,.6); --gap:rgba(30,31,38,.9); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.v-stats { --glass:rgba(38,39,46,.52); --glass-b:rgba(255,255,255,.09); --glass-hi:rgba(255,255,255,.14); --glass-sh:0 12px 34px -14px rgba(0,0,0,.6); --gap:rgba(30,31,38,.9); } }
+  body.v-stats .topbar { background:color-mix(in srgb, var(--bg) 55%, transparent); -webkit-backdrop-filter:blur(20px) saturate(160%); backdrop-filter:blur(20px) saturate(160%); }
+  body.v-stats .main { background-attachment:fixed; background-color:var(--bg);
+    background-image:radial-gradient(38% 46% at 12% 8%, color-mix(in srgb, #eb6834 34%, transparent), transparent 70%),
+      radial-gradient(40% 50% at 92% 18%, color-mix(in srgb, #5b5bd6 32%, transparent), transparent 72%),
+      radial-gradient(46% 52% at 70% 92%, color-mix(in srgb, #1fa98f 28%, transparent), transparent 72%),
+      radial-gradient(36% 40% at 20% 85%, color-mix(in srgb, #f5c518 24%, transparent), transparent 70%); }
+  body.v-stats .stats .card, body.v-stats .segc { background:var(--glass); border:1px solid var(--glass-b); box-shadow:inset 0 1px 0 var(--glass-hi), var(--glass-sh);
+    -webkit-backdrop-filter:blur(26px) saturate(170%); backdrop-filter:blur(26px) saturate(170%); }
+  body.v-stats .stats .card { border-radius:26px; }
+  body.v-stats .stats { gap:14px; }
+  body.v-stats .tile { padding:20px 22px; }
+  body.v-stats .tile h3 { font-size:17px; font-weight:700; letter-spacing:-.01em; margin-bottom:6px; }
+  body.v-stats .tile .note { font-size:12.5px; }
+  body.v-stats .head .sec { font-size:34px; font-weight:800; letter-spacing:-.03em; }
+  .st-head { flex-wrap:wrap; gap:12px; align-items:center; }
+  .st-ctrl { display:flex; gap:10px; align-items:center; margin-left:auto; flex-wrap:wrap; }
+  body.v-stats .st-ctrl select { border-radius:99px; background:var(--glass); border:1px solid var(--glass-b); -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px); min-height:36px; }
+  .segc { display:inline-flex; padding:3px; border-radius:99px; gap:2px; }
+  .segc button { border:0; background:transparent; color:var(--ink2); font:600 13px var(--f-body); padding:7px 14px; border-radius:99px; cursor:pointer; min-height:30px; white-space:nowrap; }
+  .segc button[aria-checked="true"] { background:var(--card); color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,.14), 0 0 0 .5px rgba(0,0,0,.05); }
+  .segc button:focus-visible { outline:2px solid var(--acc); outline-offset:1px; }
+  .st-sec { margin:18px 4px -2px; font-size:22px; font-weight:800; letter-spacing:-.02em; }
+  .fhero { display:flex; flex-wrap:wrap; align-items:flex-end; gap:14px 40px; margin-bottom:10px; }
+  .fmain small { display:block; color:var(--mute); font-size:13px; font-weight:600; }
+  .fmain b { font-size:64px; font-weight:800; letter-spacing:-.045em; line-height:1; font-variant-numeric:tabular-nums; }
+  .fmain b span { font-size:30px; letter-spacing:-.02em; color:var(--ink2); }
+  .pomot .fhero .pomokpi { margin:0; gap:8px 28px; }
+  .pomot .fhero .pomokpi b { font-size:26px; }
+  .glassbtn { margin-left:auto; border-radius:99px !important; padding:12px 20px !important; font-weight:700; box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 8px 20px -8px color-mix(in srgb, var(--acc) 70%, transparent); }
+  .tkpi { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; }
+  .tkpi div { display:grid; } .tkpi b { font-size:30px; font-weight:800; letter-spacing:-.03em; font-variant-numeric:tabular-nums; } .tkpi small { color:var(--mute); font-size:12.5px; }
+  .tkpi .late b { color:var(--late); }
+  body.v-stats .pomoc .grid-l { opacity:.55; } body.v-stats .pomoc .grid-l.base { opacity:1; }
+  body.v-stats .horat .hins { font-size:22px; font-weight:500; letter-spacing:-.015em; margin:2px 0 4px; }
+  body.v-stats .horat .parts span { background:transparent; }
+  body.v-stats .subt .sr { margin:10px 0; font-size:15px; }
+  body.v-stats .subt .sr .rs-bar { height:12px; background:color-mix(in srgb, var(--ink) 7%, transparent); }
+  body.v-stats .subt .sr b { font:700 15px var(--f-body); } body.v-stats .subt .sr b small { font:500 12px var(--f-mono); color:var(--mute); margin-left:4px; }
+  body.v-stats details.data { opacity:.7; }
+  @media (max-width:700px) {
+    body.v-stats .head .sec { font-size:30px; } .st-ctrl { margin-left:0; width:100%; } .segc { flex:1; } .segc button { flex:1; padding:7px 8px; }
+    .fmain b { font-size:56px; }
+    body.v-stats .subt .sr { grid-template-columns:1fr auto; gap:6px 10px; margin:12px 0; } body.v-stats .subt .sr .rs-bar { grid-column:1 / -1; grid-row:2; height:10px; } .glassbtn { margin-left:0; width:100%; } .tkpi { grid-template-columns:1fr 1fr; gap:14px; }
+    body.v-stats .tile { padding:18px; } body.v-stats .horat .hins { font-size:19px; }
+  }
   .pomot .pomokpi { display:flex; flex-wrap:wrap; gap:10px 34px; align-items:flex-end; margin:6px 0 4px; }
   .pomot .pomokpi div { display:grid; }
   .pomot .pomokpi b { font-size:30px; font-weight:700; letter-spacing:-.03em; line-height:1.05; }
@@ -1142,7 +1191,7 @@
   .pomot .pomokpi button { margin-left:auto; border-radius:99px; }
   .pomoc rect:not([fill]) { fill:color-mix(in srgb, var(--acc) 55%, transparent); }
   .pomoc rect.hoy { fill:var(--acc); }
-  .pomoc rect.seg { stroke:var(--card); stroke-width:1; }
+  .pomoc .seg { stroke:none; }
   .sleg { display:flex; flex-wrap:wrap; gap:6px 14px; margin:8px 0 2px; font-size:12.5px; color:var(--ink2); }
   .sleg span { display:inline-flex; align-items:center; gap:6px; } .sleg i { width:10px; height:10px; border-radius:3px; background:var(--pc); flex:none; }
   /* ---------- Al pasar el ratón: cada cosa reacciona ---------- */
@@ -1449,7 +1498,7 @@
 <div class="pomo" id="pomo" hidden>
   <svg class="pr" id="pomoRing" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5" class="bg"/><circle cx="18" cy="18" r="15.5" class="fg" id="pomoArc"/></svg>
   <button type="button" class="pt" id="pomoOpen" aria-label="Abrir el pomodoro en grande"><b id="pomoTime">60:00</b><small id="pomoLbl">Foco</small></button>
-  <button type="button" id="pomoSkip" class="skip" title="Saltar el descanso y empezar otra hora de foco" hidden>Saltar</button><button type="button" id="pomoPause" aria-label="Pausar">❚❚</button><button type="button" id="pomoStop" aria-label="Parar">✕</button>
+  <button type="button" id="pomoSkip" class="skip" title="Saltar el descanso y empezar otra hora de foco" hidden>Saltar</button><button type="button" id="pomoPause" aria-label="Pausar">❚❚</button><button type="button" id="pomoStop" aria-label="Terminar">✕</button>
 </div>
 
 <div class="pbig" id="pomoBig" role="dialog" aria-modal="true" aria-labelledby="pbLbl" hidden>
@@ -1464,7 +1513,7 @@
   <div class="pb-btns">
     <button type="button" class="pb-main" id="pbPause">Pausar</button>
     <button type="button" class="pb-skip" id="pbSkip" hidden>Saltar descanso</button>
-    <button type="button" class="pb-stop" id="pbStop">Parar</button>
+    <button type="button" class="pb-stop" id="pbStop">Terminar</button>
   </div>
   <p class="pb-today" id="pbToday"></p>
 </div>
@@ -1972,6 +2021,7 @@ function render() {
   renderSide();
   document.body.classList.toggle('v-lista', view === 'lista');
   document.body.classList.toggle('v-logros', view === 'logros');
+  document.body.classList.toggle('v-stats', view === 'estadisticas');
   ensureWx();
   $('fab').hidden = view === 'logros' || view === 'archivos';
   if (!loaded) { $('content').innerHTML = `<div class="skel" aria-label="Cargando tus tareas"><i style="width:30%;height:14px"></i><i style="width:60%;height:18px"></i><div class="skrow"><i style="height:180px"></i><i style="height:180px"></i></div>${'<i style="height:56px"></i>'.repeat(5)}</div>`; return; }
@@ -2311,39 +2361,38 @@ function renderStats() {
 
   const mon = monday(now), load = DOW.map((x, i) => { const k = ymd(addDays(mon, i)); const l = all.filter(t => t.due === k); return { x, k, n:l.length, done:l.filter(t => t.state === 'done').length }; });
 
+  const kpi = (n, label, cls = '') => `<div class="${cls}"><b>${n}</b><small>${label}</small></div>`;
   $('content').innerHTML = `
-    <div class="head"><h2 class="sec">Estadísticas</h2>${projSelect()}
-      <select id="sRange" aria-label="Periodo">${[[7,'Última semana'],[30,'Último mes'],[90,'Últimos 3 meses']].map(([v,n]) => `<option value="${v}" ${v===R?'selected':''}>${n}</option>`).join('')}</select></div>
-    <div class="minis" style="margin-bottom:16px">
-      <div class="card mini"><small>Completadas en el periodo</small><b>${doneIn.length}</b></div>
-      <div class="card mini"><small>Creadas en el periodo</small><b>${createdIn.length}</b></div>
-      <div class="card mini"><small>Abiertas ahora</small><b>${all.filter(t => t.state !== 'done').length}</b></div>
-      <div class="card mini"><small>Vencidas ahora</small><b style="color:${lateNow ? 'var(--late)' : 'inherit'}">${lateNow}</b></div>
-    </div>
+    <div class="head st-head"><h2 class="sec">Estadísticas</h2>
+      <div class="st-ctrl">${projSelect()}<div class="segc" role="radiogroup" aria-label="Periodo">${[[7,'7 días'],[30,'30 días'],[90,'3 meses']].map(([v,n]) => `<button type="button" role="radio" aria-checked="${v===R}" data-range="${v}">${n}</button>`).join('')}</div></div></div>
     <div class="stats">
+      ${pomoTile(R, start)}
+      ${subjTile(start)}
+      ${hoursTile(start)}
+      <h3 class="st-sec">Tareas</h3>
+      <section class="card tile wide tkpi">
+        ${kpi(doneIn.length, 'completadas')}${kpi(createdIn.length, 'creadas')}${kpi(all.filter(t => t.state !== 'done').length, 'abiertas')}${kpi(lateNow, 'vencidas', lateNow ? 'late' : '')}
+      </section>
       <section class="card tile">
-        <h3>Tareas completadas</h3>
+        <h3>A tiempo</h3>
         <div class="hero"><b>${pct === null ? '—' : pct + '%'}</b>${delta !== null ? `<span class="delta ${delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat'}">${delta > 0 ? '↗ +' : delta < 0 ? '↘ ' : '→ '}${delta} pts</span>` : ''}</div>
-        <div class="note">${pct === null ? 'Ninguna tarea tenía fecha límite en este periodo' : 'De las tareas con fecha límite en el periodo, las que ya están hechas'}${delta !== null ? ' · frente al periodo anterior' : ''}. La línea muestra cuántas completaste ${step === 7 ? 'cada semana' : 'cada día'}.</div>
+        <div class="note">${pct === null ? 'Ninguna tarea vencía en el periodo' : 'de las que vencían, ya hechas'}</div>
         ${lineChart(buckets, step)}
         <details class="data"><summary>Ver datos</summary><table><tr><th>${step === 7 ? 'Semana del' : 'Día'}</th><th>Completadas</th></tr>${buckets.map(b => `<tr><td>${fmt(ymd(b.d))}</td><td>${b.n}</td></tr>`).join('')}</table></details>
       </section>
       <section class="card tile">
         <h3>Por proyecto</h3>
-        <div class="note">Tareas abiertas o con actividad en el periodo</div>
         ${groups.length ? donut(groups) : '<div class="empty" style="padding:30px 0">Sin tareas en este periodo.</div>'}
       </section>
-      <section class="card tile wide">
-        <h3>Carga semanal</h3>
-        <div class="note">Tareas con fecha límite esta semana (${fmt(ymd(mon))} – ${fmt(ymd(addDays(mon, 6)))})</div>
+      <section class="card tile">
+        <h3>Esta semana</h3>
+        <div class="note">${fmt(ymd(mon))} – ${fmt(ymd(addDays(mon, 6)))}</div>
         ${barChart(load)}
         <details class="data"><summary>Ver datos</summary><table><tr><th>Día</th><th>Tareas</th><th>Hechas</th></tr>${load.map((l, i) => `<tr><td>${DOWL[i]} ${parse(l.k).getDate()}</td><td>${l.n}</td><td>${l.done}</td></tr>`).join('')}</table></details>
       </section>
-      ${pomoTile(R, start)}
-      ${hoursTile(start)}
-      ${subjTile(start)}
     </div>`;
 }
+document.addEventListener('click', e => { const b = e.target.closest('[data-range]'); if (b && view === 'estadisticas') { statsRange = +b.dataset.range; render(); } });
 const niceMax = m => m <= 4 ? 4 : m <= 6 ? 6 : m <= 8 ? 8 : m <= 10 ? 10 : Math.ceil(m / 10) * 10;
 function lineChart(b, step) {
   const W = 340, H = 150, L = 24, Rt = 10, T = 10, B = 22, w = W - L - Rt, h = H - T - B;
@@ -3518,10 +3567,10 @@ async function pomoStart(taskId, sure) {
 }
 async function pomoStop(ask) {
   if (!pomo) return;
-  if (pomo.phase === 'break' && ask && !(await window.ask('¿Parar el pomodoro?', 'Se acaba el descanso y el pomodoro se cierra.', 'Parar'))) return;
+  if (pomo.phase === 'break' && ask && !(await window.ask('¿Terminar el pomodoro?', 'Se acaba el descanso y el pomodoro se cierra.', 'Terminar'))) return;
   if (pomo.phase === 'focus') {
     const mins = Math.floor((POMO_FOCUS * 6e4 - Math.max(0, pomo.left ?? pomo.end - Date.now())) / 6e4);
-    if (ask && !(await window.ask('¿Parar el pomodoro?', mins >= 5 ? `Llevas ${mins} minutos de foco. Se guardan como horas de foco, pero no cuenta como pomodoro completo.` : 'Aún no llevas 5 minutos, así que no se guardará.', 'Parar'))) return;
+    if (ask && !(await window.ask('¿Terminar el pomodoro?', mins >= 5 ? `Llevas ${mins} minutos de foco. Se guardan como horas de foco, pero no cuenta como pomodoro completo.` : 'Aún no llevas 5 minutos, así que no se guardará.', 'Terminar'))) return;
     if (!pomo) return;
     if (mins >= 5) savePomo({ id:pomo.sid || newId(), started_at:new Date(pomo.start).toISOString(), minutes:Math.min(mins, POMO_FOCUS - 1), kind:'focus', task_id:pomo.task, ...pomoSubj(pomo, Math.min(mins, POMO_FOCUS - 1)) });
   }
@@ -3567,7 +3616,7 @@ function pbDraw() {
   pbSubjDraw();
   $('pbPause').textContent = ready ? '▶ Otro pomodoro' : pomo.left ? '▶ Seguir' : '❚❚ Pausar';
   $('pbSkip').hidden = pomo.phase !== 'break';
-  $('pbStop').textContent = ready ? 'Cerrar' : 'Parar';
+  $('pbStop').textContent = ready ? 'Cerrar' : 'Terminar';
   const n = pomoToday(); $('pbToday').textContent = ready ? '' : `${n} ${n === 1 ? 'pomodoro' : 'pomodoros'} hoy`;
 }
 function pomoDraw() {
@@ -3647,7 +3696,14 @@ const NOSUBJ = '#b99af0'; // sin asignatura: lavanda, nada de gris (el amarillo 
 const subjColor = k => k ? colorOf(k) : NOSUBJ;
 const subjLegend = keys => keys.length > 1 || keys[0] ? `<div class="sleg">${keys.map(k => `<span><i style="--pc:${subjColor(k)}"></i>${esc(k || 'Sin asignatura')}</span>`).join('')}</div>` : '';
 // Barra apilada: segmentos de abajo arriba en el orden de las asignaturas
-const stackBar = (x, bw, base, scale, parts, keys) => { let y = base, out = ''; for (const k of keys) { const v = parts[k] || 0; if (!v) continue; const hgt = Math.max(2, v * scale); y -= hgt; out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${hgt.toFixed(1)}" style="fill:${subjColor(k)}" class="seg"/>`; } return out; };
+const stackBar = (x, bw, base, scale, parts, keys) => {
+  const ks = keys.filter(k => parts[k] > 0); let y = base, out = '';
+  ks.forEach((k, i) => { const hgt = Math.max(3, parts[k] * scale), top = i === ks.length - 1, r = Math.min(4, bw / 2, hgt - 2);
+    y -= hgt; const y0 = y + (i ? 0 : 0), hh = hgt - (i ? 2 : 0); // 2px de aire entre tramos
+    out += top && r > 0 ? `<path class="seg" style="fill:${subjColor(k)}" d="M${x.toFixed(1)} ${(y0 + hh).toFixed(1)}V${(y0 + r).toFixed(1)}q0 -${r} ${r} -${r}h${(bw - 2 * r).toFixed(1)}q${r} 0 ${r} ${r}V${(y0 + hh).toFixed(1)}Z"/>`
+      : `<rect class="seg" x="${x.toFixed(1)}" y="${y0.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1, hh).toFixed(1)}" style="fill:${subjColor(k)}"/>`; });
+  return out;
+};
 // ¿A qué horas estudias? Reparte cada bloque de foco minuto a minuto entre las horas del día
 function hoursTile(start) {
   const mins = new Array(24).fill(0), by = Array.from({ length:24 }, () => ({})), seen = new Set();
@@ -3665,29 +3721,27 @@ function hoursTile(start) {
   // mejor franja de 2 horas seguidas
   let bi = 0; for (let i = 0; i < 24; i++) if (mins[i] + mins[(i + 1) % 24] > mins[bi] + mins[(bi + 1) % 24]) bi = i;
   const top = mins.indexOf(Math.max(...mins));
-  const parts = [['Mañana', 6, 14], ['Tarde', 14, 21], ['Noche', 21, 30]].map(([n, a, b]) => { let m = 0; for (let h = a; h < b; h++) m += mins[h % 24]; return [n, m]; });
+  const parts = [['Mañana', 6, 14], ['Tarde', 14, 21], ['Noche', 21, 30]].map(([n, a, b]) => { let m = 0; for (let h = a; h < b; h++) m += mins[h % 24]; return [n, m, 0, `${a}–${b % 24} h`]; });
   const best = parts.reduce((x, y) => y[1] > x[1] ? y : x);
   // eje: de la primera a la última hora con estudio, con margen, mínimo de 8:00 a 22:00
   const used = mins.map((m, h) => m ? h : null).filter(h => h !== null);
   const a = Math.max(0, Math.min(8, used[0] - 1)), z = Math.min(23, Math.max(21, used[used.length - 1] + 1));
-  const W = innerWidth > 900 ? 1100 : 680, Hh = innerWidth > 900 ? 200 : 160, L = 30, T = 12, B = 24, w = W - L - 6, h = Hh - T - B, n = z - a + 1, bw = w / n, max = Math.max(...mins);
+  const sm = innerWidth < 600, W = innerWidth > 900 ? 1100 : sm ? 360 : 680, Hh = innerWidth > 900 ? 200 : sm ? 190 : 160, L = 30, T = 12, B = 24, w = W - L - 6, h = Hh - T - B, n = z - a + 1, bw = w / n, max = Math.max(...mins);
   const ytop = Math.max(1, Math.ceil(max / 60)) * 60;
   const bars = mins.slice(a, z + 1).map((m, i) => {
     const hh = a + i, detail = keys.filter(k => by[hh][k]).map(k => `${k || 'Sin asignatura'} ${hrs(by[hh][k])}`).join(', ');
     return stackBar(L + i * bw + bw * .14, bw * .72, T + h, h / ytop, by[hh], keys)
       + `<rect x="${(L + i * bw).toFixed(1)}" y="${T}" width="${bw.toFixed(1)}" height="${h}" fill="transparent" data-tip="${H1(hh)}–${H1(hh + 1)}: ${m ? hrs(m) + ' de foco' : 'nada'} · ${Math.round(m / total * 100)}%${keys.length > 1 && m ? ' (' + detail + ')' : ''}"/>`;
   }).join('');
-  const labs = []; for (let hh = a; hh <= z; hh++) if (hh % 2 === 0) labs.push(`<text x="${(L + (hh - a) * bw + bw / 2).toFixed(1)}" y="${Hh - 6}" text-anchor="middle">${hh}h</text>`);
+  const labs = []; for (let hh = a; hh <= z; hh++) if (hh % (sm ? 4 : 2) === 0) labs.push(`<text x="${(L + (hh - a) * bw + bw / 2).toFixed(1)}" y="${Hh - 6}" text-anchor="middle">${hh}h</text>`);
   return `<section class="card tile wide horat">
       <h3>¿A qué horas estudias?</h3>
-      <p class="hins">Tu mejor franja es <b>de ${H1(bi)} a ${H1(bi + 2)}</b>: ahí haces el ${Math.round((mins[bi] + mins[(bi + 1) % 24]) / total * 100)}% de tu foco. La hora con más estudio, <b>${H1(top)}</b>.</p>
-      <div class="parts">${parts.map(([nm, m]) => `<span class="${nm === best[0] ? 'top' : ''}">${nm} · ${Math.round(m / total * 100)}%</span>`).join('')}</div>
+      <p class="hins">Rindes más <b>de ${H1(bi)} a ${H1(bi + 2)}</b></p>
+      <div class="parts">${parts.map(([nm, m, , tip]) => `<span class="${nm === best[0] ? 'top' : ''}" title="${tip}">${nm} · ${Math.round(m / total * 100)}%</span>`).join('')}</div>
       <svg class="chart pomoc" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Minutos de foco según la hora del día">
-        ${[0, ytop / 2, ytop].map(v => `<line class="grid-l" x1="${L}" x2="${W - 6}" y1="${T + h - v / ytop * h}" y2="${T + h - v / ytop * h}"/><text x="${L - 6}" y="${T + h - v / ytop * h + 4}" text-anchor="end">${hrs(v).replace(' h', 'h')}</text>`).join('')}
+        ${[0, ytop].map(v => `<line class="grid-l${v ? '' : ' base'}" x1="${L}" x2="${W - 6}" y1="${T + h - v / ytop * h}" y2="${T + h - v / ytop * h}"/><text x="${L - 6}" y="${T + h - v / ytop * h + 4}" text-anchor="end">${hrs(v).replace(' h', 'h')}</text>`).join('')}
         ${bars}${labs.join('')}
       </svg>
-      ${subjLegend(keys)}
-      <div class="note">Horas de foco en el periodo según la hora del día (cuenta también los pomodoros que paraste antes de la hora). Mañana: 6–14 h · Tarde: 14–21 h · Noche: 21–6 h.</div>
       <details class="data"><summary>Ver datos</summary><table><tr><th>Hora</th><th>Horas de foco</th><th>%</th></tr>${mins.map((m, hh) => m ? `<tr><td>${H1(hh)}–${H1(hh + 1)}</td><td>${hrs(m)}</td><td>${Math.round(m / total * 100)}%</td></tr>` : '').join('')}</table></details>
     </section>`;
 }
@@ -3701,8 +3755,8 @@ function subjTile(start) {
   const untagged = by.get('') || 0;
   return `<section class="card tile wide subt">
       <h3>¿Qué estudias?</h3>
-      ${rows.map(([k, m]) => `<div class="sr"><span title="${esc(k || 'Sin asignatura')}"><i class="dot" style="--pc:${subjColor(k)}"></i>${esc(k || 'Sin asignatura')}</span><div class="rs-bar"><i style="--pc:${subjColor(k)};width:${Math.max(3, Math.round(m / max * 100))}%"></i></div><b>${hrs(m)} · ${Math.round(m / total * 100)}%</b></div>`).join('')}
-      <div class="note">Horas de foco por asignatura en el periodo.${untagged ? ' Para marcar la asignatura, toca el pomodoro flotante: se abre en grande con un botón por asignatura.' : ''}</div>
+      ${rows.map(([k, m]) => `<div class="sr"><span title="${esc(k || 'Sin asignatura')}"><i class="dot" style="--pc:${subjColor(k)}"></i>${esc(k || 'Sin asignatura')}</span><div class="rs-bar"><i style="--pc:${subjColor(k)};width:${Math.max(3, Math.round(m / max * 100))}%"></i></div><b>${hrs(m)} <small>${Math.round(m / total * 100)}%</small></b></div>`).join('')}
+      ${untagged ? '<div class="note">Elige la asignatura tocando el pomodoro flotante.</div>' : ''}
     </section>`;
 }
 function pomoTile(R, start) {
@@ -3713,16 +3767,19 @@ function pomoTile(R, start) {
   const keys = subjOrder(new Set(b.flatMap(x => Object.keys(x.by))));
   const tot = b.reduce((s, x) => s + x.n, 0), mins = b.reduce((s, x) => s + x.m, 0), best = Math.max(0, ...b.map(x => x.n));
   let streak = 0; for (let d = parse(today()); ; d = addDays(d, -1)) { const k = ymd(d); if (full.some(p => p.minutes >= POMO_FOCUS && dayKey(p.started_at) === k)) streak++; else if (k !== today()) break; if (streak > 400) break; }
-  const W = innerWidth > 900 ? 1100 : 680, H = innerWidth > 900 ? 190 : 150, L = 22, T = 10, Bm = 22, w = W - L - 6, h = H - T - Bm, max = niceMax(Math.max(2, best)), bw = w / b.length;
+  const sm = innerWidth < 600, W = innerWidth > 900 ? 1100 : sm ? 360 : 680, H = innerWidth > 900 ? 190 : sm ? 170 : 150, L = 22, T = 10, Bm = 22, w = W - L - 6, h = H - T - Bm, max = niceMax(Math.max(2, best)), bw = w / b.length;
   const bars = b.map((x, i) => { return `${stackBar(L + i * bw + bw * .18, bw * .64, T + h, h / max, x.by, keys)}<rect x="${(L + i * bw).toFixed(1)}" y="${T}" width="${bw.toFixed(1)}" height="${h}" fill="transparent" data-tip="${step === 7 ? 'Semana del ' : ''}${fmt(ymd(x.d))}: ${x.n} pomodoro${x.n === 1 ? '' : 's'}${x.m ? ` · ${(x.m / 60).toFixed(1).replace('.', ',')} h de foco` : ''}${keys.length > 1 && x.n ? ' (' + keys.filter(k => x.by[k]).map(k => `${k || 'Sin asignatura'} ${String(+x.by[k].toFixed(1)).replace('.', ',')}`).join(', ') + ')' : ''}"/>`; }).join('');
   const labs = [0, Math.floor((b.length - 1) / 2), b.length - 1].filter((v, i, a) => a.indexOf(v) === i);
+  const hN = (mins / 60).toFixed(1).replace('.', ',').replace(',0', ''), per = R === 7 ? 'en 7 días' : R === 30 ? 'en 30 días' : 'en 3 meses';
   return `<section class="card tile wide pomot">
-      <h3>Pomodoros</h3>
-      <div class="pomokpi"><div><b>${pomoToday()}</b><small>hoy</small></div><div><b>${tot}</b><small>en el periodo</small></div><div><b>${(mins / 60).toFixed(1).replace('.', ',')} h</b><small>de foco</small></div><div><b>${streak}</b><small>día${streak === 1 ? '' : 's'} seguidos</small></div>
-        <button class="primary" data-act="pomo" ${pomo && pomo.phase !== 'ready' ? 'disabled' : ''}>▶ Empezar 1 h de foco</button></div>
-      <div class="note">${step === 7 ? 'Pomodoros completos por semana' : 'Pomodoros completos cada día'} (1 h de foco). ${pomoTable ? '' : 'Guardados solo en este dispositivo hasta que ejecutes el script SQL nuevo.'}</div>
-      <svg class="chart pomoc" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pomodoros por ${step === 7 ? 'semana' : 'día'}">
-        ${[0, max / 2, max].map(v => `<line class="grid-l" x1="${L}" x2="${W - 6}" y1="${T + h - v / max * h}" y2="${T + h - v / max * h}"/><text x="${L - 6}" y="${T + h - v / max * h + 4}" text-anchor="end">${v}</text>`).join('')}
+      <div class="fhero">
+        <div class="fmain"><small>Foco ${per}</small><b>${hN}<span> h</span></b></div>
+        <div class="pomokpi"><div><b>${pomoToday()}</b><small>hoy</small></div><div><b>${tot}</b><small>pomodoros</small></div><div><b>${streak}</b><small>día${streak === 1 ? '' : 's'} seguido${streak === 1 ? '' : 's'}</small></div></div>
+        <button class="primary glassbtn" data-act="pomo" ${pomo && pomo.phase !== 'ready' ? 'disabled' : ''}>▶ Empezar 1 h</button>
+      </div>
+      ${pomoTable ? '' : '<div class="note">Guardados solo en este dispositivo hasta que ejecutes el script SQL nuevo.</div>'}
+      <svg class="chart pomoc" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pomodoros completos por ${step === 7 ? 'semana' : 'día'}">
+        ${[0, max].map(v => `<line class="grid-l${v ? '' : ' base'}" x1="${L}" x2="${W - 6}" y1="${T + h - v / max * h}" y2="${T + h - v / max * h}"/><text x="${L - 6}" y="${T + h - v / max * h + 4}" text-anchor="end">${v}</text>`).join('')}
         ${bars}
         ${labs.map(i => `<text x="${(L + i * bw + bw / 2).toFixed(1)}" y="${H - 5}" text-anchor="${i === 0 ? 'start' : i === b.length - 1 ? 'end' : 'middle'}">${fmt(ymd(b[i].d))}</text>`).join('')}
       </svg>
@@ -3852,7 +3909,7 @@ function drawCmdk() {
     ...NAVS.map(([v, n, i]) => ({ sec:'Ir a', ico:ico(i), label:n, kw:'ir ' + n, run:() => { closeCmdk(); go(v); } })),
     { sec:'Acciones', ico:'<span class="kplus">+</span>', label:'Nueva tarea con formulario', kw:'nueva tarea crear anadir', run:() => { closeCmdk(); $('add').click(); } },
     ...(pomo?.phase === 'break' ? [{ sec:'Acciones', ico:'<span class="kpomo"></span>', label:'Saltar el descanso y seguir con el foco', kw:'pomodoro saltar descanso seguir', run:() => { closeCmdk(); pomoSkip(); } }] : []),
-    pomo && pomo.phase !== 'ready' ? { sec:'Acciones', ico:'<span class="kpomo"></span>', label:'Parar el pomodoro', kw:'pomodoro parar foco', run:() => { closeCmdk(); pomoStop(true); } }
+    pomo && pomo.phase !== 'ready' ? { sec:'Acciones', ico:'<span class="kpomo"></span>', label:'Terminar el pomodoro', kw:'pomodoro terminar parar foco', run:() => { closeCmdk(); pomoStop(true); } }
       : { sec:'Acciones', ico:'<span class="kpomo"></span>', label:'Empezar pomodoro (1 h)', kw:'pomodoro foco empezar concentrar', run:() => { closeCmdk(); pomoStart(null); } },
     { sec:'Acciones', ico:ico('i-trophy'), label:'Nuevo logro', kw:'nuevo logro', run:() => { closeCmdk(); go('logros'); openAch(null); } },
     { sec:'Acciones', ico:ico('i-bell'), label:notifOn() ? 'Desactivar avisos en este dispositivo' : 'Activar avisos en este dispositivo', kw:'notificaciones avisos alertas', run:() => { closeCmdk(); enableNotifs(); } },
